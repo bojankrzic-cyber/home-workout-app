@@ -16,7 +16,7 @@ const path = require('path');
   await page.evaluate(() => window.__go('home')); await page.waitForTimeout(400);
 
   const nav = await page.$$eval('.main-nav > .btn', els => els.map(e => e.querySelector('span').textContent));
-  ok(JSON.stringify(nav) === JSON.stringify(['Today', 'Nutrition', 'Workout', 'Progress', 'Me']), 'nav order: ' + nav);
+  ok(JSON.stringify(nav) === JSON.stringify(['Today', 'Nourish', 'Workout', 'Progress', 'Me']), 'nav order: ' + nav);
   ok(await page.evaluate(() => document.querySelectorAll('.main-nav > .btn')[2].classList.contains('start-tab')), 'Workout is the centre button');
 
   await page.click('.main-nav [data-sheet="start"]'); await page.waitForTimeout(300);
@@ -28,7 +28,7 @@ const path = require('path');
 
   // nutrition: empty
   await page.click('.main-nav [data-go="nutrition"]'); await page.waitForTimeout(300);
-  ok(await page.$('.empty-state') && (await page.$$('.session-card')).length === 0, 'Nutrition is an empty screen');
+  ok(await page.$('.nr-hero') && /Nourish/.test(await page.textContent('.topbar')), 'Nourish screen opens');
 
   // health under Today
   await page.click('.main-nav [data-go="home"]'); await page.waitForTimeout(300);

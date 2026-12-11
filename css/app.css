@@ -1560,3 +1560,23 @@ a.btn { text-decoration: none; color: var(--text); }
 .empty-state .es-ico { font-size: 3.4rem; } .empty-state h2 { margin: 0; color: var(--text); } .empty-state p { margin: 0; }
 .t-health { display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: 100%; margin-top: .6rem; text-align: left; }
 .t-health span { font-weight: 700; } .t-health small { color: var(--muted); }
+
+/* Nourish (nutrition) */
+.nr-hero { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
+.nr-ringbox { position: relative; width: 8.5rem; height: 8.5rem; flex: none; } .nr-ring { width: 100%; height: 100%; }
+.nr-ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; } .nr-ring-c b { font-size: 1.9rem; } .nr-ring-c small { color: var(--muted); }
+.nr-bars { flex: 1; min-width: 12rem; display: flex; flex-direction: column; gap: .7rem; }
+.nr-bar-h { display: flex; justify-content: space-between; gap: .6rem; font-size: .95rem; margin-bottom: .3rem; } .nr-bar-h b { font-weight: 700; }
+.nr-track { height: .55rem; border-radius: 99px; background: var(--line); overflow: hidden; } .nr-track i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.nr-water { display: flex; flex-direction: column; gap: .5rem; }
+.nr-meal-h { display: flex; align-items: center; gap: .8rem; } .nr-meal-h h3 { margin: 0; } .nr-meal-h span { flex: 1; color: var(--muted); font-size: .85rem; text-align: right; }
+.nr-item { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .5rem 0; border-top: 1px solid var(--line); } .nr-item small { display: block; color: var(--muted); }
+.nr-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; height: 6.5rem; align-items: end; }
+.nr-day { font: inherit; color: var(--muted); background: none; border: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .3rem; cursor: pointer; border-radius: 10px; }
+.nr-day i { display: block; width: 70%; background: var(--line); border-radius: 6px; } .nr-day i.hit { background: var(--accent); } .nr-day.on span { color: var(--text); font-weight: 700; } .nr-day span { font-size: .72rem; }
+.nr-day:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+.nr-setup { text-align: left; display: flex; flex-direction: column; gap: .2rem; cursor: pointer; font: inherit; color: var(--text); } .nr-setup small { color: var(--muted); }
+.nr-nudge { border-color: var(--hyrox); }
+.nr-food { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .7rem .9rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; text-align: left; cursor: pointer; width: 100%; margin-bottom: .4rem; }
+.nr-food small { display: block; color: var(--muted); } .nr-food i { font-style: normal; font-size: 1.3rem; color: var(--accent); } .nr-food:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+.nr-custom { display: flex; flex-direction: column; gap: .7rem; } .nr-qty { flex-wrap: wrap; }

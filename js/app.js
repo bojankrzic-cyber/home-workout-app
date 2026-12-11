@@ -620,7 +620,7 @@
     }
     // Today · Nutrition · Workout (centre: Gym, Trail, Rush 25) · Progress · Me. Health lives under Today.
     var wk = ['train', 'rush'].indexOf(cur) >= 0;
-    return '<nav class="main-nav">' + b('home', 'today', 'Today') + b('nutrition', 'food', 'Nutrition') +
+    return '<nav class="main-nav">' + b('home', 'today', 'Today') + b('nutrition', 'food', 'Nourish') +
       '<button class="btn sm focusable start-tab' + (wk ? ' here' : '') + '" data-sheet="start" aria-label="Workout"><i><svg viewBox="0 0 24 24">' + I.gym + '</svg></i><span>Workout</span></button>' +
       b('history', 'progress', 'Progress') + b('settings', 'me', 'Me') + '</nav>';
   }
@@ -2212,7 +2212,7 @@
   };
 
   // ---------------------------------------------------------------- Nutrition (content comes later)
-  SCREENS.nutrition = function () {
+  if (!SCREENS.nutrition) SCREENS.nutrition = function () {
     root.innerHTML = '<div class="screen">' +
       '<div class="topbar">' + brandMark() + '<span class="chip on">Nutrition</span><div class="spacer"></div>' + navBar() +
       '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + avatar(state) + '<span class="who-name" translate="no">' + esc(state.name) + '</span></button></div>' +
