@@ -100,11 +100,8 @@
 
   function age(s) { return s.birthYear ? new Date().getFullYear() - s.birthYear : null; }
 
-  // Is the feature on for this profile? (explicit choice wins, else the global pilot switch)
-  function enabled(state) {
-    var s = state.settings;
-    return s.tips === true || (s.tips == null && CONFIG.live);
-  }
+  // Product tips are switched on or off centrally (CONFIG.live) – customers have no setting for it
+  function enabled() { return !!CONFIG.live; }
   function eligible(state) { var a = age(state.settings); return a != null && a >= CONFIG.minAge; }
 
   // Best products for a profile and moment ('home' | 'finish' | 'race'), highest goal score first

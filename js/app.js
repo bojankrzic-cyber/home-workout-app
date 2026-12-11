@@ -597,7 +597,7 @@
     }
     var more = Products.pick(state, 'home', 6).filter(function (it) { return shown.indexOf(it) < 0; }).slice(0, 3);
     out += productSection(more, shown.length ? 'Everyday support' : 'Fuel your goal', g.ico + ' ' + g.name + ' – picked for your profile', 'home_goal');
-    return out && out + '<div class="hint prod-disc">' + esc(Products.CONFIG.disclaimer) + ' · Tips can be switched off in Settings.</div>';
+    return out && out + '<div class="hint prod-disc">' + esc(Products.CONFIG.disclaimer) + '</div>';
   }
 
   // goal + countdown + weight-to-target, one line on the home screen
@@ -981,9 +981,6 @@
       return '<button class="chip focusable' + (!cur.length ? ' on' : '') + '" data-focus-clear="1">⚖️ Balanced</button>' +
         FOCUS_UI.map(function (k) { return '<button class="chip focusable' + (cur.indexOf(k) >= 0 ? ' on' : '') + '" data-focus="' + k + '">' + Exercises.FOCUS[k].icon + ' ' + Exercises.FOCUS[k].name + '</button>'; }).join('');
     }
-    function tipChip(val, label) {   // the effective state (explicit choice, else the global pilot switch)
-      return '<button class="chip focusable' + (Products.enabled(state) === val ? ' on' : '') + '" data-set="tips" data-val=\'' + val + '\'>' + label + '</button>';
-    }
     var voiceInfo = !('speechSynthesis' in window) ? 'This browser has no speech – using beeps.' : 'Spoken cues during workouts. On iPhone, silent mode can mute sound outside workouts.';
     // grouped like a phone's settings: one card per topic, one row per setting, links end in ›
     function row(ico, label, sub, ctrl, cls) {
@@ -1011,8 +1008,7 @@
         link('📷', 'Scan a product', 'QR code on your Nature’s Finest pack → how to use it + your routine', 'scan') +
         (hasRoutine ? link('🏅', 'My program & reminders', 'check-ins, rewards, supply, reminder time', 'program') : '') +
         (hasRoutine ? link('📦', 'My shelf', 'what’s left in each pack · reorder · never run out', 'shelf') : '') +
-        link('🗓️', 'My supplement routine', hasRoutine ? (s.routine.length + ' in your routine') : 'pick from Nature’s Finest or add your own', 'routine') +
-        row('💡', 'Nature’s Finest product tips', Products.eligible(state) ? 'Goal-based tips on Today and after workouts – matched on this device only' : 'Shown only to adults – add your age in your profile', tipChip(true, 'On') + tipChip(false, 'Off'))) +
+        link('🗓️', 'My supplement routine', hasRoutine ? (s.routine.length + ' in your routine') : 'pick from Nature’s Finest or add your own', 'routine')) +
       group('Training',
         link('🏋️', 'My equipment', pl(nEq, NAP) + ' · ' + pl(unlocked(s.equipment || []), VAJ), 'equipment') +
         row('🎛️', 'Workout style', STYLE_SUB[s.style] || '', STYLES_UI.map(function (x) { return opt('style', x[0], x[1]); }).join(''), 'set-wrap') +
