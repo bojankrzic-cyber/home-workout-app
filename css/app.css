@@ -1657,3 +1657,25 @@ button.hm-card { display: flex; align-items: center; gap: .75rem; }
 /* Me: rows with many chips (workout style, focus body parts) put the chips on their own line */
 .set-row.set-wrap { grid-template-columns: 2rem minmax(0, 1fr); }
 .set-row.set-wrap .set-ctrl { grid-column: 1 / -1; justify-content: flex-start; }
+
+/* Recipes: diet chips + Nutrition guide */
+.rc-diet-h { flex: none; margin: .1rem .2rem -.2rem; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.rc-guide { flex: none; display: flex; flex-direction: column; gap: .15rem; text-align: left; width: 100%; font: inherit; color: var(--text); cursor: pointer; } .rc-guide small { color: var(--muted); }
+.ng-entry { margin-top: .6rem; }
+.ng-screen { display: flex; flex-direction: column; gap: .7rem; padding-bottom: 6rem; }
+.ng-screen > * { flex: none; }
+.ng-tips, .ng-basics { display: flex; flex-direction: column; gap: .55rem; }
+.ng-tip b, .ng-basic b { display: block; margin-bottom: .2rem; } .ng-tip p, .ng-basic p, .ng-gi-h p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.ng-basic { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .7rem; align-items: start; } .ng-basic i { font-style: normal; font-size: 1.4rem; text-align: center; }
+.ng-gi-h ul { margin: .6rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .88rem; line-height: 1.5; display: flex; flex-direction: column; gap: .3rem; }
+.ng-table-wrap { padding: .2rem .6rem; overflow-x: auto; }
+.ng-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.ng-table th { text-align: left; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: .5rem .3rem; border-bottom: 1px solid var(--line); }
+.ng-table td { padding: .5rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; } .ng-table tr:last-child td { border-bottom: 0; }
+.ng-table td:nth-child(2) { color: var(--muted); font-size: .78rem; } .ng-table th:nth-child(n+3), .ng-table td:nth-child(n+3) { text-align: right; white-space: nowrap; }
+.ng-b { display: inline-block; min-width: 2rem; text-align: center; padding: .1rem .4rem; border-radius: 999px; font-weight: 700; font-size: .78rem; }
+.ng-b.low { background: #dff5e6; color: #14663a; } .ng-b.med { background: #fdf0cf; color: #7a5600; } .ng-b.high { background: #fbdcd8; color: #8c2217; }
+.ng-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; } .ng-dot.low { background: #2fb463; } .ng-dot.med { background: #e0a200; } .ng-dot.high { background: #d9503f; }
+.ng-sep { flex: none; width: 1px; align-self: stretch; background: var(--line); margin: 0 .2rem; }
+
+.ng-n { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .45rem; border-radius: 50%; background: var(--green, #14884a); color: #fff; font-style: normal; font-size: .72rem; vertical-align: .1em; }
