@@ -251,7 +251,7 @@
   // ---------------------------------------------------------------- ＋ Start: Trail · Gym · Health
   var SHEETS = {
     start: function () {
-      return '<h3>Workout</h3>' + (window.Scan && Scan.hero ? Scan.hero(st(), 'sheet') : '') + '<div class="sh-worlds">' +
+      return '<h3>Workout</h3><div class="sh-worlds">' +
         world('gym', '🏋️', 'Gym', 'today’s workout · pick one · build your own') +
         world('trail', '🌲', 'Trail', 'run · walk · hike · ride · any sport') +
         '<button class="sh-world focusable w-rush" data-sgo="rush" data-p="{}"><span class="ico">⚡</span><b>Rush 25</b><small>25 min · all-out · no equipment</small></button></div>';
@@ -274,6 +274,7 @@
       var s = st(), plan = dayPlan(s), left = plan.items.filter(function (i) { return i.kind === 'supp' && !i.done; });
       return head('🌿 Health', 'Your daily routine and body', true) + '<div class="sh-list">' +
         (left.length ? '<button class="sh-line focusable primary" data-take-all><span class="ico">💊</span><span><b>Take ' + (left.length === 1 ? left[0].title : 'my supplements now') + '</b><small>' + esc(left.map(function (i) { return i.title; }).join(', ')) + '</small></span></button>' : '') +
+        (window.Scan ? line('scan', {}, '📷', 'Scan a product', 'QR or barcode on your pack') : '') +
         (routine(s).length ? line('shelf', {}, '📦', 'My shelf', 'what’s left in each pack · reorder') : '') +
         (routine(s).length ? line('program', {}, '🏅', 'My program', window.Health ? Health.count(s) + ' check-ins · rewards · supply · weekly progress' : '') : '') +
         line('routine', {}, '🗓️', 'My supplement routine', routine(s).length ? routine(s).length + ' in your routine · times and reminders' : 'set up – pick from Nature’s Finest or add your own') +
