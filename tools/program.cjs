@@ -34,7 +34,7 @@ const path = require('path');
   await page.screenshot({ path: out + '/h3-today.png' });
   await page.click('.hp-check [data-hp="done"]'); await wait(400);
   ok(/Checked in/.test(await page.textContent('.hp-check')) && /6 more/.test(await page.textContent('.hp-next')), 'checked in, 6 to go');
-  ok(await page.$('.t-item.k-supp.done'), 'the supplement is ticked too');
+  ok(await page.$('.hm-sup.done'), 'the supplement is ticked too');
   // six earlier days already done → the 7th tap unlocks the first reward
   await page.evaluate(() => { const p = Store.active().settings.program; p.start = '2026-11-01'; delete p.days['2026-11-08']; ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'].forEach(d => p.days[d] = 'done'); Store.save(); window.__go('home'); });
   await wait(400);

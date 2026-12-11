@@ -97,6 +97,40 @@
     return { hello: hello, line: line, badge: badge };
   }
 
+  function nourishCard(s, plan) {
+    var N = window.Nutrition; if (!N) return '';
+    var t = N.targets(s.settings, plan.training), tot = N.total(N.entries(s, ymd()));
+    if (!t) return '<button class="hm-card focusable" data-go="nutrition"><span class="hm-ico">🍎</span><div class="hm-body"><b>Nourish</b><small>Set up your daily targets</small></div><span class="set-chev">›</span></button>';
+    var kp = Math.min(100, Math.round(tot.kcal / t.kcal * 100)), pp = Math.min(100, Math.round(tot.p / t.p * 100));
+    return '<div class="hm-card hm-nr"><div class="hm-top"><span class="hm-ico">🍎</span><div class="hm-body"><b>Nourish</b><small>' + (tot.kcal ? Math.round(tot.kcal) + ' of ' + t.kcal + ' kcal' : 'Nothing logged yet – ' + t.kcal + ' kcal today') + '</small></div>' +
+      '<button class="btn sm primary focusable" data-go="nutrition">＋ Add meal</button></div>' +
+      '<div class="hm-bars"><div><span>Calories</span><i><b style="width:' + kp + '%"></b></i></div><div><span>Protein ' + Math.round(tot.p) + ' / ' + t.p + ' g</span><i class="pr"><b style="width:' + pp + '%"></b></i></div></div></div>';
+  }
+  function bindTake(plan) {
+    $$('[data-take]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-take'), s2 = st(), ds = ymd();
+        s2.settings.intake = s2.settings.intake || {};
+        var day = s2.settings.intake[ds] = s2.settings.intake[ds] || {};
+        if (day[id]) delete day[id]; else day[id] = new Date().toISOString();
+        prune(s2); App.save();
+        if (window.Health && Health.afterTick) Health.afterTick();
+        var p2 = dayPlan(s2);
+        if (day[id] && p2.done === p2.items.length) App.toast('All done for today 🎉');
+        App.refresh();
+      };
+    });
+    $$('[data-take-all]').forEach(function (b) {
+      b.onclick = function () {
+        var s = st(), ds = ymd(), pl = dayPlan(s);
+        s.settings.intake = s.settings.intake || {};
+        var day = s.settings.intake[ds] = s.settings.intake[ds] || {};
+        pl.items.forEach(function (i) { if (i.kind === 'supp' && !i.done) day[i.id] = new Date().toISOString(); });
+        prune(s); App.save(); App.toast('Logged – nice consistency 🌿'); App.refresh();
+      };
+    });
+  }
+
   // ---------------------------------------------------------------- Today screen
   App.SCREENS.home = function () {
     var s = st(), plan = dayPlan(s), b = buddy(s, plan), n = plan.items.length;
@@ -120,47 +154,53 @@
       if (w || m) active++;
       days += '<div class="tw-day' + (ds === ymd() ? ' today' : '') + (w ? ' gym' : m ? ' trail' : '') + (plannedDay(s, d) || trailDay(s, d) ? ' planned' : '') + '"><span>' + U.DAYN[d.getDay()].slice(0, 1) + '</span><i></i></div>';
     }
+    var supp = plan.items.filter(function (i) { return i.kind === 'supp'; }),
+      move = plan.items.filter(function (i) { return i.kind === 'workout' || i.kind === 'move'; }),
+      weigh = plan.items.filter(function (i) { return i.kind === 'weight'; }),
+      suppLeft = supp.filter(function (i) { return !i.done; });
     var html = '<div class="screen today-screen">' +
       '<div class="topbar">' + U.brandMark() + '<div class="spacer"></div>' + U.navBar() +
       '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + U.avatar(s) + '<span class="who-name" translate="no">' + esc(s.name) + '</span></button></div>' +
       '<div class="buddy"><div class="buddy-face">' + BUDDY + '</div><div class="buddy-talk"><div class="buddy-hello">' + b.hello + '</div><div class="buddy-line">' + b.line + '</div>' +
       (b.badge ? '<span class="buddy-badge">' + esc(b.badge) + '</span>' : '') + '</div>' +
       '<div class="day-ring" title="' + plan.done + ' of ' + n + ' done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="dr-bg"/><circle cx="32" cy="32" r="26" class="dr-fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + plan.done + '/' + n + '</b><span>tasks</span></div></div>' +
-      (window.Scan && Scan.hero ? Scan.hero(s, 'home') : '') +
-      (window.Sport && Sport.todayCard ? Sport.todayCard(s) : '') +
+      (!routine(s).length && window.Scan && Scan.hero ? Scan.hero(s, 'home') : '') +
+      (window.Health && Health.todayCard ? Health.todayCard(s) : '') +
       (rec ? '<div class="t-banner focusable" tabindex="0" data-go="record">● Your ' + esc(T.TYPES[rec.type].name.toLowerCase()) + ' is paused at ' + T.km(rec.d) + ' km – tap to resume</div>' : '') +
-      (window.Health && Health.todayCard ? Health.todayCard(s) : '') + (window.FinestQR && FinestQR.homeCard ? FinestQR.homeCard(s) : '') +
-      '<div class="section-title"><h2>Today’s plan</h2><span><span>' + (plan.training ? 'Training day' : trailDay(s, new Date()) ? 'Trail day' : 'Rest day') + '</span> · <span translate="no">' + new Date().toLocaleDateString((window.I18N && I18N.locale || 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' }) + '</span></span></div>' +
-      '<div class="t-list">' + plan.items.map(row).join('') +
-      (routine(s).length ? '<button class="t-edit btn sm ghost focusable" data-go="routine">✎ Edit my supplement routine</button>'
-        : '<div class="t-item k-setup"><span class="t-check plain">💊</span><div class="t-body"><div class="t-when">Health</div><b>Add your supplements</b><span>pick from Nature’s Finest or add your own – I’ll remind you when to take them</span></div><button class="btn sm primary focusable" data-go="routine">Set up</button></div>') +
-      '</div>' +
-      '<button class="t-health btn ghost focusable" data-sheet="health"><span>🌿 Health</span><small>supplements · shelf · body weight</small></button>' +
+      (window.FinestQR && FinestQR.homeCard ? FinestQR.homeCard(s) : '') +
+      '<div class="section-title"><h2>Today</h2><span><span>' + (plan.training ? 'Training day' : trailDay(s, new Date()) ? 'Trail day' : 'Rest day') + '</span> · <span translate="no">' + new Date().toLocaleDateString((window.I18N && I18N.locale || 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' }) + '</span></span></div>' +
+      '<div class="t-list">' +
+      (supp.length ? '<div class="hm-card hm-supp"><div class="hm-top"><span class="hm-ico">💊</span><div class="hm-body"><b>Supplements</b><small>' + (supp.length - suppLeft.length) + ' of ' + supp.length + ' taken</small></div>' +
+        (suppLeft.length > 1 ? '<button class="btn sm focusable" data-take-all>✓ Took all</button>' : '') + '</div>' +
+        supp.map(function (i) { return '<button class="hm-sup focusable' + (i.done ? ' done' : '') + (i.due && !i.done ? ' due' : '') + '" data-take="' + i.id + '" aria-label="' + (i.done ? 'Mark as not taken' : 'Mark as taken') + '"><i>' + (i.done ? '✓' : '') + '</i><span><b>' + esc(i.title) + '</b><small>' + esc(i.sub ? i.sub + ' · ' : '') + esc(i.when) + '</small></span></button>'; }).join('') + '</div>'
+        : '<div class="t-item k-setup"><span class="t-check plain">💊</span><div class="t-body"><div class="t-when">Supplements</div><b>Add your supplements</b><span>pick from Nature’s Finest or add your own – I’ll remind you when to take them</span></div><button class="btn sm primary focusable" data-go="routine">Set up</button></div>') +
+      move.map(row).join('') + weigh.map(row).join('') + '</div>' +
+      nourishCard(s, plan) +
       '<div class="t-week"><div class="tw-head"><b>This week</b><span>' + active + ' active ' + (active === 1 ? 'day' : 'days') + ' · goal ' + s.settings.days + '</span>' +
-      (App.share && active ? '<button class="btn sm ghost focusable" data-share-week>↗ Share</button>' : '') + '</div><div class="tw-days">' + days + '</div>' +
-      '<div class="tw-legend"><span><i class="gym"></i>Workout</span><span><i class="trail"></i>Walk, run or ride</span><span><i class="planned"></i>Planned</span></div></div>' +
-      ((lastA || lastW) ? '<div class="section-title"><h2>Recently</h2></div><div class="row t-recent">' +
-        (lastA ? '<div class="session-card focusable last-act" tabindex="0" data-go="activity" data-p=\'{"id":"' + lastA.id + '"}\'><div class="tag">TRAIL · ' + esc(Sport.dateTxt(lastA.start).split(' · ')[0].toUpperCase()) + '</div><h3>' + esc(lastA.title) + '</h3><p>' +
-          (lastA.dist ? T.km(lastA.dist) + ' km · ' : '') + T.clock(lastA.moving || lastA.elapsed) + '</p>' + (lastA.pts && lastA.pts.length > 1 ? Sport.routeSvg(lastA.pts, 'card') : '') + '</div>' : '') +
-        (lastW ? '<div class="session-card focusable" tabindex="0" data-go="history"><div class="tag">GYM · ' + new Date(lastW.date).toLocaleDateString((window.I18N && I18N.locale || 'en-GB'), { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + '</div><h3>' + esc(lastW.name || 'Workout') + '</h3><p>' + lastW.min + ' min · ' + lastW.sets.length + ' sets</p></div>' : '') +
-        '</div>' : '') +
-      U.homeProducts() +
+      (App.share && active ? '<button class="btn sm ghost focusable" data-share-week>↗ Share</button>' : '') + '</div><div class="tw-days">' + days + '</div></div>' +
       '</div>';
     App.$('#app').innerHTML = html;
     setTimeout(columns, 0);   // after the other modules have added their cards
-    $$('[data-take]').forEach(function (btn) {
-      btn.onclick = function () {
-        var id = btn.getAttribute('data-take'), s2 = st(), ds = ymd();
-        s2.settings.intake = s2.settings.intake || {};
-        var day = s2.settings.intake[ds] = s2.settings.intake[ds] || {};
-        if (day[id]) delete day[id]; else day[id] = new Date().toISOString();
-        prune(s2); App.save();
-        if (window.Health && Health.afterTick) Health.afterTick();
-        var p2 = dayPlan(s2);
-        if (day[id] && p2.done === p2.items.length) App.toast('All done for today 🎉');
-        App.refresh();
-      };
-    });
+    bindTake(plan);
+  };
+
+  // ---------------------------------------------------------------- Supplements tab
+  App.SCREENS.supplements = function () {
+    var s = st(), plan = dayPlan(s), supp = plan.items.filter(function (i) { return i.kind === 'supp'; }), left = supp.filter(function (i) { return !i.done; });
+    var row = function (it) {
+      return '<div class="t-item' + (it.done ? ' done' : '') + (it.due && !it.done ? ' due' : '') + ' k-supp"><button class="t-check focusable" data-take="' + it.id + '" aria-label="' + (it.done ? 'Mark as not taken' : 'Mark as taken') + '">' + (it.done ? '✓' : '') + '</button>' +
+        '<div class="t-body"><div class="t-when">' + it.ico + ' ' + esc(it.when) + (it.due && !it.done ? ' · now' : '') + '</div><b>' + esc(it.title) + '</b><span>' + esc(it.sub) + '</span></div></div>';
+    };
+    var lnk = function (go, ico, name, sub) { return '<button class="set-row set-link focusable" data-go="' + go + '"><span class="set-ico">' + ico + '</span><div class="set-lab"><b>' + name + '</b><small>' + sub + '</small></div><span class="set-chev">›</span></button>'; };
+    App.$('#app').innerHTML = '<div class="screen supp-screen"><div class="topbar"><h1>Routine</h1><div class="spacer"></div>' + U.navBar() + '</div>' +
+      (supp.length ? '<div class="section-title"><h2>Today</h2><span>' + (supp.length - left.length) + ' of ' + supp.length + ' taken</span></div><div class="t-list">' + supp.map(row).join('') +
+        (left.length > 1 ? '<button class="btn sm focusable hm-all" data-take-all>✓ Took all (' + left.length + ')</button>' : '') + '</div>'
+        : '<div class="panel"><h3>Your routine is empty</h3><p class="hint">Pick from Nature’s Finest or add your own – I’ll remind you when to take them.</p><button class="btn primary focusable" data-go="routine">Set up</button></div>') +
+      '<div class="sp-anchor"></div>' +
+      '<section class="set-group"><div class="set-card">' + lnk('routine', '🗓️', 'My supplement routine', routine(s).length ? routine(s).length + ' in your routine · times and reminders' : 'set up your routine') +
+      (routine(s).length ? lnk('program', '🏅', 'My program', 'check-ins · rewards · weekly progress') : '') +
+      (window.Scan ? lnk('scan', '📷', 'Scan a product', 'QR or barcode on your pack') : '') + '</div></section></div>';
+    bindTake(plan);
   };
   function prune(s) {
     var cut = ymd(new Date(Date.now() - 60 * 864e5));

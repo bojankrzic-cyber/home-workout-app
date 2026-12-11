@@ -35,13 +35,13 @@ const path = require('path');
   await page.click(`[data-rs="${om}"][data-slot="evening"]`); await page.waitForTimeout(250);
   ok(await page.evaluate(id => Store.active().settings.routine.find(r => r.id === id).slot === 'evening', om), 'slot change saved');
   await page.evaluate(() => window.__go('home')); await page.waitForTimeout(400);
-  const supp = await page.$$eval('.t-item.k-supp b', els => els.map(e => e.textContent));
+  const supp = await page.$$eval('.hm-sup b', els => els.map(e => e.textContent));
   ok(supp.length === 3 && supp[0] === 'Vitamin D3 2000 IU', 'supplements on Today, morning first: ' + supp);
-  await page.screenshot({ path: out + '/t3-today.png' });
+  await page.screenshot({ path: out + '/t3-today.png', fullPage: true });
   // tick one off
   const before = await page.textContent('.day-ring b');
-  await page.click('.t-item.k-supp [data-take]'); await page.waitForTimeout(300);
-  ok((await page.$$('.t-item.k-supp.done')).length === 1, 'tick marks it taken');
+  await page.click('.hm-sup[data-take]'); await page.waitForTimeout(300);
+  ok((await page.$$('.hm-sup.done')).length === 1, 'tick marks it taken');
   ok(await page.textContent('.day-ring b') !== before, 'day ring advances');
 
   // Start menu: worlds
@@ -54,12 +54,23 @@ const path = require('path');
   await page.click('.sh-back'); await page.click('.sh-world.w-gym'); await page.waitForTimeout(250);
   ok(/Today’s workout/.test(await page.textContent('.sheet')), 'Gym offers today’s workout');
   await page.screenshot({ path: out + '/t6-gym.png' });
-  await page.evaluate(() => document.querySelector('.sheet-wrap').remove()); await page.click('.t-health'); await page.waitForTimeout(250);   // Health lives under Today
-  await page.screenshot({ path: out + '/t7-health.png' });
+  await page.evaluate(() => document.querySelector('.sheet-wrap').remove()); await page.waitForTimeout(250);
+  ok(!(await page.$('.t-health, .kc-card, .t-recent')), 'Home is lean: no health button, calories card or recents');
+  ok(await page.$('.hm-nr'), 'Home has the Nourish card');
   await page.click('[data-take-all]'); await page.waitForTimeout(300);
-  ok((await page.$$('.t-item.k-supp.done')).length === 3, 'take-all marks every supplement');
-  // weight via sheet
-  await page.click('.t-health'); await page.waitForTimeout(300); await page.click('.sheet [data-sheet="weight"]'); await page.waitForTimeout(300);
+  ok((await page.$$('.hm-sup.done')).length === 3, 'take-all marks every supplement');
+  // Routine tab and Me (with progress)
+  await page.click('.main-nav [data-go="supplements"]'); await page.waitForTimeout(300);
+  ok(/Routine/.test(await page.textContent('.supp-screen h1')) && (await page.$$('.supp-screen .t-item.k-supp.done')).length === 3, 'Routine tab lists the supplements');
+  await page.screenshot({ path: out + '/t7-routine.png' });
+  await page.click('.main-nav [data-go="settings"]'); await page.waitForTimeout(300);
+  ok(await page.$('.me-progress'), 'Me opens with the progress summary');
+  await page.screenshot({ path: out + '/t7b-me.png' });
+  await page.click('.me-progress'); await page.waitForTimeout(300);
+  ok(await page.$('.main-nav .here'), 'Progress keeps the tab bar');
+  await page.click('.main-nav [data-go="home"]'); await page.waitForTimeout(300);
+  // weight via sheet (weekly weigh-in row on Today)
+  await page.click('.t-item.k-weight [data-sheet="weight"]'); await page.waitForTimeout(300);
   await page.fill('#shW', '82,4'); await page.click('#shWSave'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => Store.active().settings.weight === 82.4), 'weight logged from the sheet');
   ok((await page.$$('.t-item.k-weight.done')).length === 1, 'weigh-in ticked on Today');

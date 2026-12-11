@@ -612,17 +612,19 @@
       start: '<path d="M12 6v12M6 12h12"/>',
       food: '<path d="M12 8c-2.6-2.2-7-1.2-7 3.6 0 4 3 8.4 5.4 8.4 1 0 1.1-.6 1.6-.6s.6.6 1.6.6c2.4 0 5.4-4.400 5.4-8.400C19 6.800 14.600 5.800 12 8z"/><path d="M12 8c0-2 1-3.400 3-4"/>',
       progress: '<path d="M4 19h16M6 15l4-4 3 3 5-6"/>',
+      supp: '<rect x="3.5" y="9" width="17" height="6.5" rx="3.25" transform="rotate(-35 12 12.25)"/><path d="M9.6 8.4l4.8 7"/>',
       me: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>'
     };
     var cur = stack.length ? stack[stack.length - 1].screen : '';
+    var GROUP = { supplements: ['supplements', 'shelf', 'routine', 'program'], settings: ['settings', 'history', 'profiles'] };
     function b(go, ico, label) {
-      return '<button class="btn sm ghost focusable' + (cur === go ? ' here' : '') + '" data-go="' + go + '"><i><svg viewBox="0 0 24 24">' + I[ico] + '</svg></i><span>' + label + '</span></button>';
+      return '<button class="btn sm ghost focusable' + ((GROUP[go] || [go]).indexOf(cur) >= 0 ? ' here' : '') + '" data-go="' + go + '"><i><svg viewBox="0 0 24 24">' + I[ico] + '</svg></i><span>' + label + '</span></button>';
     }
-    // Today · Nutrition · Workout (centre: Gym, Trail, Rush 25) · Progress · Me. Health lives under Today.
+    // Today · Nourish · Workout (centre: Gym, Trail, Rush 25) · Supplements · Me (profile + progress).
     var wk = ['train', 'rush'].indexOf(cur) >= 0;
     return '<nav class="main-nav">' + b('home', 'today', 'Today') + b('nutrition', 'food', 'Nourish') +
       '<button class="btn sm focusable start-tab' + (wk ? ' here' : '') + '" data-sheet="start" aria-label="Workout"><i><svg viewBox="0 0 24 24">' + I.gym + '</svg></i><span>Workout</span></button>' +
-      b('history', 'progress', 'Progress') + b('settings', 'me', 'Me') + '</nav>';
+      b('supplements', 'supp', 'Routine') + b('settings', 'me', 'Me') + '</nav>';
   }
   function hookHtml(where) {
     return App.hooks[where].map(function (f) { try { return f() || ''; } catch (e) { console.error(e); return ''; } }).join('');
@@ -911,7 +913,7 @@
       '<button class="focusable" data-fid="wl-p" data-wl="0.1">+</button></div><button class="btn primary sm focusable" id="wlSave" data-fid="wl-save">Log weight</button>' +
       '<div class="hint">' + (change != null && bl.length > 1 ? (change > 0 ? '+' : '') + change + ' kg since ' + bl[0].date + ' · ' : '') + (bs.targetWeight ? 'target ' + bs.targetWeight + ' kg (dashed line)' : 'set a target weight in your profile') + '</div></div>' +
       (spark || '<div class="hint">Log your weight a few times to see the trend.</div>') + '</div>';
-    root.innerHTML = '<div class="screen"><div class="topbar"><h1>Progress</h1><div class="spacer"></div><button class="btn sm ghost focusable" data-autofocus data-go="settings">Backup</button></div>' +
+    root.innerHTML = '<div class="screen"><div class="topbar"><h1>Progress</h1><div class="spacer"></div>' + navBar() + '<button class="btn sm ghost focusable" data-autofocus data-go="settings">Backup</button></div>' +
       (fresh ? '<div class="panel first-steps"><h3>Your first steps</h3><p class="hint">Charts and records appear here as soon as there is something to show.</p><div class="fs-list">' +
         // a weight already logged counts as done (the step stays, ticked, so the list doesn't jump)
         (bl.length ? '<button class="fs-item done focusable" id="fsWeight"><span>⚖️</span><div><b>Log your first weight</b><small>' + bl[bl.length - 1].kg + ' kg logged</small></div><span class="set-chev fs-ok">✓</span></button>'
@@ -939,6 +941,14 @@
       readW(); logWeight(state, wv); Store.save(); toast('Logged ' + wv + ' kg'); refresh(); };
   };
 
+  // Me opens with the progress summary (what used to be its own tab); the full charts live one tap away.
+  function meProgress() {
+    var bl = state.settings.bodyLog || [], last = bl.length ? bl[bl.length - 1] : null, st = weeksStreak();
+    var n = state.log.length + (state.activities || []).length;
+    return '<button class="me-progress focusable" data-go="history"><div class="mp-head"><b>📈 Progress</b><span class="set-chev">›</span></div>' +
+      '<div class="mp-stats"><div><b>' + n + '</b><span>' + (n === 1 ? 'session' : 'sessions') + '</span></div><div><b>' + st + '</b><span>week streak</span></div>' +
+      '<div><b>' + (last ? last.kg : (state.settings.weight || '–')) + '</b><span>kg now</span></div></div></button>';
+  }
   SCREENS.settings = function () {
     var s = state.settings;
     if (s.trail == null) s.trail = 0;
@@ -972,7 +982,7 @@
     function group(title, rows) { return '<section class="set-group"><h2>' + title + '</h2><div class="set-card">' + rows + '</div></section>'; }
     var goal = GOAL_BY[s.goal] || GOAL_BY.general, nEq = (s.equipment || []).length, hasRoutine = (s.routine || []).length > 0;
     var facts = [Me.age(s) ? Me.age(s) + ' y' : '', s.height ? s.height + ' cm' : '', s.weight ? s.weight + ' kg' : '', Me.zone(s, .6, .7) ? 'Zone 2 ' + Me.zone(s, .6, .7).join('–') + ' bpm' : ''].filter(Boolean);
-    root.innerHTML = '<div class="screen settings-screen"><div class="topbar"><h1>Settings</h1></div>' +
+    root.innerHTML = '<div class="screen settings-screen"><div class="topbar"><h1>Me</h1><div class="spacer"></div>' + navBar() + '</div>' + meProgress() +
       '<div class="me-hero">' + avatar(state, true) + '<div class="me-id"><b translate="no">' + esc(state.name) + '</b><span>' + goal.ico + ' ' + esc(goal.name) + '</span>' +
       (facts.length ? '<div class="me-facts">' + facts.map(function (f) { return '<span class="chip">' + esc(f) + '</span>'; }).join('') + '</div>' : '') +
       '<small>' + (state.pin ? '🔒 PIN locked' : 'No PIN') + ' · ' + pl(state.log.length, TRN) + '</small></div>' +

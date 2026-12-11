@@ -66,8 +66,8 @@
 
     // Today: one card for the shelf and scanning – packs with days left, and the scan button for a new pack or product
     // (only with products in the routine; a first-time user keeps the big "Scan your product" card)
-    var home = App.SCREENS.home;
-    App.SCREENS.home = function (p) {
+    var home = App.SCREENS.supplements;
+    App.SCREENS.supplements = function (p) {
       home(p);
       var s = st(); if (!s || !H || !H.active(s) || document.querySelector('.shelf-card')) return;
       var now = new Date(), its = H.items(s).slice(0, 4);
@@ -79,8 +79,8 @@
         (global.Scan ? Scan.hero(s, 'button') : '<button class="btn primary focusable sc-scan" data-go="scan">📷 Scan a pack</button>') + '</div>';
       var hero = document.querySelector('.scan-hero:not(.first)');
       if (hero) { hero.insertAdjacentHTML('afterend', html); hero.remove(); return; }
-      var anchor = document.querySelector('.scan-hero') || document.querySelector('.buddy');
-      if (anchor) anchor.insertAdjacentHTML('afterend', html);
+      var anchor = document.querySelector('.scan-hero') || document.querySelector('.sp-anchor');
+      if (anchor) anchor.insertAdjacentHTML('beforebegin', html);
     };
     // My program: a way to the shelf next to the scan button
     var program = App.SCREENS.program;

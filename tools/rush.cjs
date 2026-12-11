@@ -16,7 +16,7 @@ const path = require('path');
   await page.evaluate(() => window.__go('home')); await page.waitForTimeout(400);
 
   const nav = await page.$$eval('.main-nav > .btn', els => els.map(e => e.querySelector('span').textContent));
-  ok(JSON.stringify(nav) === JSON.stringify(['Today', 'Nourish', 'Workout', 'Progress', 'Me']), 'nav order: ' + nav);
+  ok(JSON.stringify(nav) === JSON.stringify(['Today', 'Nourish', 'Workout', 'Routine', 'Me']), 'nav order: ' + nav);
   ok(await page.evaluate(() => document.querySelectorAll('.main-nav > .btn')[2].classList.contains('start-tab')), 'Workout is the centre button');
 
   await page.click('.main-nav [data-sheet="start"]'); await page.waitForTimeout(300);
@@ -32,9 +32,7 @@ const path = require('path');
 
   // health under Today
   await page.click('.main-nav [data-go="home"]'); await page.waitForTimeout(300);
-  await page.click('.t-health'); await page.waitForTimeout(300);
-  ok(/body weight/i.test(await page.textContent('.sheet')) && !(await page.$('.sheet .sh-back')), 'Health sheet opens from Today, no back to Workout');
-  await page.evaluate(() => document.querySelector('.sheet-wrap').remove());
+  ok(!(await page.$('.t-health')) && await page.$('.hm-nr'), 'Today is lean: Nourish card instead of the Health button');
 
   // sessions: 25 min, new moves present, all moves animated
   const info = await page.evaluate(() => {
