@@ -28,15 +28,15 @@ const path = require('path');
   ok(await page.evaluate(() => Store.active().settings.program.checkinTime === 'coffee'), 'check-in moment saved');
   await page.screenshot({ path: out + '/h2-program.png' });
   // Today: one-tap check-in
-  await page.evaluate(() => window.__go('home')); await wait(400);
+  await page.evaluate(() => window.__go('supplements')); await wait(400);
   ok(/Took your supplements today/.test(await page.textContent('.hp-check')), 'daily check-in card');
   ok(/7 more/.test(await page.textContent('.hp-next')), 'first reward is 7 away');
   await page.screenshot({ path: out + '/h3-today.png' });
   await page.click('.hp-check [data-hp="done"]'); await wait(400);
   ok(/Checked in/.test(await page.textContent('.hp-check')) && /6 more/.test(await page.textContent('.hp-next')), 'checked in, 6 to go');
-  ok(await page.$('.hm-sup.done'), 'the supplement is ticked too');
+  ok(await page.$('.t-item.k-supp.done'), 'the supplement is ticked too');
   // six earlier days already done → the 7th tap unlocks the first reward
-  await page.evaluate(() => { const p = Store.active().settings.program; p.start = '2026-11-01'; delete p.days['2026-11-08']; ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'].forEach(d => p.days[d] = 'done'); Store.save(); window.__go('home'); });
+  await page.evaluate(() => { const p = Store.active().settings.program; p.start = '2026-11-01'; delete p.days['2026-11-08']; ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'].forEach(d => p.days[d] = 'done'); Store.save(); window.__go('supplements'); });
   await wait(400);
   await page.click('.hp-check [data-hp="done"]'); await wait(500);
   ok(await page.$('.unlock') && /FINESTME-SHIP/.test(await page.textContent('.unlock')), 'reward unlocked with code');
@@ -50,7 +50,7 @@ const path = require('path');
   ok(await page.evaluate(() => Object.keys(Store.active().settings.program.weekly).length === 1), 'weekly answers saved');
   ok(/7\/7|1\/1|\d\/\d/.test(await page.textContent('.screen')), 'program shows weekly adherence');
   // supply runs low → reorder card with code; snooze hides it
-  await page.evaluate(() => { const r = Store.active().settings.routine[0]; r.pack = { start: '2026-11-02', servings: 10 }; Store.save(); window.__go('home'); }); await wait(400);
+  await page.evaluate(() => { const r = Store.active().settings.routine[0]; r.pack = { start: '2026-11-02', servings: 10 }; Store.save(); window.__go('supplements'); }); await wait(400);
   ok(await page.$('.hp-card.supply'), 'running-low card');
   const href = await page.getAttribute('.hp-card.supply [data-reorder]', 'href');
   ok(/add-to-cart=786110/.test(href) && /coupon=FINESTME-SHIP/.test(href), 'one-tap reorder link with code: ' + href);
@@ -58,7 +58,7 @@ const path = require('path');
   await page.click('.hp-card.supply [data-supply-snooze]'); await wait(300);
   ok(!(await page.$('.hp-card.supply')), 'snoozed');
   // three silent days → gentle offer
-  await page.clock.setSystemTime(new Date('2026-11-12T09:00:00')); await page.evaluate(() => window.__go('home')); await wait(400);
+  await page.clock.setSystemTime(new Date('2026-11-12T09:00:00')); await page.evaluate(() => window.__go('supplements')); await wait(400);
   ok(/Life gets busy/.test(await page.textContent('.screen')), 'no-guilt offer after 3 silent days');
   await page.click('.hp-card.gentle [data-hp="pause"]'); await wait(300);
   ok(/paused/i.test(await page.textContent('.hp-card')), 'pause shown');

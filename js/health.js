@@ -263,7 +263,7 @@
     H.celebrate = celebrate;
 
     // ---------------------------------------------------------------- Today card
-    H.todayCard = function (s) {
+    H.todayCard = function (s, opts) {
       if (!active(s)) return '';
       var p = prog(s), now = new Date(), ds = ymd(now), mark = p.days[ds], nx = next(s), c = count(s), stk = streak(s, now);
       var pct = nx ? (c - nx.from) / (nx.step.n - nx.from) : 1;
@@ -287,6 +287,7 @@
           '<div class="hp-btns"><button class="btn sm focusable" data-hp="time">Change time</button><button class="btn sm focusable" data-hp="fewer">Fewer reminders</button><button class="btn sm ghost focusable" data-hp="pause">Pause 1 week</button></div></div>';
       }
       if (weeklyDue(s, now)) html += '<div class="hp-card weekly" data-hp="weekly" tabindex="0"><div><b>📊 Your weekly check-in · 20 seconds</b><span>Three taps – see your progress week by week</span></div><button class="btn sm primary focusable" data-hp="weekly">Start</button></div>';
+      if (opts && opts.noCheck) return html;   // Today: ticking every supplement is the check-in; only the attention cards show
       // one name for the whole-day confirmation: per-product ticks live in Today's plan below
       var doneLbl = items(s).length > 1 ? '✅ All taken' : '✅ Taken';
       html += '<div class="hp-check' + (mark === 'done' ? ' done' : '') + '">' +
@@ -299,6 +300,15 @@
             : '<div class="hp-btns"><button class="btn primary focusable" data-hp="done">' + doneLbl + '</button><button class="btn sm focusable" data-hp="later">⏰ Later</button><button class="btn sm ghost focusable" data-hp="skip">Not today</button></div>')) +
         '<button class="hp-link focusable" data-go="program">My program →</button></div>';
       return html;
+    };
+
+
+    // one line for the supplement card on Today: where the program stands (the daily check-in is the ticks themselves)
+    H.mini = function (s) {
+      if (!active(s)) return '';
+      var p = prog(s), now = new Date(), nx = next(s), c = count(s), stk = streak(s, now);
+      if (p.pause && paused(s, ymd(now))) return '';
+      return (stk > 1 ? '🔥 ' + stk + ' in a row · ' : '') + (nx ? '<b>' + nx.left + ' more</b> to ' + nx.step.ico + ' ' + esc(nx.step.title.toLowerCase()) : c + ' check-ins · every reward unlocked 🏆');
     };
 
     document.addEventListener('click', function (e) {

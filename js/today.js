@@ -97,14 +97,36 @@
     return { hello: hello, line: line, badge: badge };
   }
 
-  function nourishCard(s, plan) {
-    var N = window.Nutrition; if (!N) return '';
+  function nourishState(s, plan) {
+    var N = window.Nutrition; if (!N) return null;
     var t = N.targets(s.settings, plan.training), tot = N.total(N.entries(s, ymd()));
+    return { t: t, tot: tot, done: !!(t && tot.kcal >= t.kcal * 0.7) };
+  }
+  function nourishCard(s, nr) {
+    if (!nr) return '';
+    var t = nr.t, tot = nr.tot;
     if (!t) return '<button class="hm-card focusable" data-go="nutrition"><span class="hm-ico">🍎</span><div class="hm-body"><b>Nourish</b><small>Set up your daily targets</small></div><span class="set-chev">›</span></button>';
     var kp = Math.min(100, Math.round(tot.kcal / t.kcal * 100)), pp = Math.min(100, Math.round(tot.p / t.p * 100));
-    return '<div class="hm-card hm-nr"><div class="hm-top"><span class="hm-ico">🍎</span><div class="hm-body"><b>Nourish</b><small>' + (tot.kcal ? Math.round(tot.kcal) + ' of ' + t.kcal + ' kcal' : 'Nothing logged yet – ' + t.kcal + ' kcal today') + '</small></div>' +
+    return '<div class="hm-card hm-nr' + (nr.done ? ' done' : '') + '"><div class="hm-top"><span class="hm-ico">🍎</span><div class="hm-body"><b>Meals</b><small>' + (tot.kcal ? Math.round(tot.kcal) + ' of ' + t.kcal + ' kcal' : 'Nothing logged yet – ' + t.kcal + ' kcal today') + '</small></div>' +
       '<button class="btn sm primary focusable" data-go="nutrition">＋ Add meal</button></div>' +
       '<div class="hm-bars"><div><span>Calories</span><i><b style="width:' + kp + '%"></b></i></div><div><span>Protein ' + Math.round(tot.p) + ' / ' + t.p + ' g</span><i class="pr"><b style="width:' + pp + '%"></b></i></div></div></div>';
+  }
+  // the one thing to do next: a supplement that is due, then today's workout, then the meals, then what comes later
+  function nextUp(s, plan, nr, doneN, totalN) {
+    var hour = new Date().getHours(), left = plan.items.filter(function (i) { return !i.done; });
+    var dueSupp = left.filter(function (i) { return i.kind === 'supp' && i.due; })[0];
+    var work = left.filter(function (i) { return i.kind === 'workout' || i.kind === 'move'; })[0];
+    var card = function (cls, lab, ico, title, sub, btn) {
+      return '<div class="hm-next ' + cls + '"><div class="nu-lab">' + lab + '</div><div class="nu-main"><span class="nu-ico">' + ico + '</span><div class="nu-t"><b>' + title + '</b><small>' + sub + '</small></div>' + btn + '</div></div>';
+    };
+    if (!totalN) return '';
+    if (doneN >= totalN) return '<div class="hm-next all"><div class="nu-lab">All done</div><div class="nu-main"><span class="nu-ico">🎉</span><div class="nu-t"><b>All done for today</b><small>Enjoy the rest of your day</small></div></div></div>';
+    if (dueSupp) return card('', 'Next up', dueSupp.ico, esc(dueSupp.title), esc((dueSupp.sub ? dueSupp.sub + ' · ' : '') + dueSupp.when), '<button class="btn primary focusable" data-take="' + dueSupp.id + '">✓ Done</button>');
+    if (work && hour >= 5) return card('', 'Next up', work.ico, esc(work.title), esc(work.sub), '<button class="btn primary focusable" data-go="' + work.go + '" data-p=\'' + JSON.stringify(work.p) + '\'>' + work.cta + '</button>');
+    if (nr && nr.t && !nr.done && hour >= 11) return card('', 'Next up', '🍎', 'Log your meals', Math.round(nr.tot.kcal) + ' of ' + nr.t.kcal + ' kcal so far', '<button class="btn primary focusable" data-go="nutrition">＋ Add meal</button>');
+    var later = left.filter(function (i) { return i.kind === 'supp'; })[0];
+    if (later) return card('later', 'Later today', later.ico, esc(later.title), esc(later.when), '');
+    return '';
   }
   function bindTake(plan) {
     $$('[data-take]').forEach(function (btn) {
@@ -133,8 +155,9 @@
 
   // ---------------------------------------------------------------- Today screen
   App.SCREENS.home = function () {
-    var s = st(), plan = dayPlan(s), b = buddy(s, plan), n = plan.items.length;
-    var pct = n ? plan.done / n : 0, C = 2 * Math.PI * 26;
+    var s = st(), plan = dayPlan(s), b = buddy(s, plan), nr = nourishState(s, plan);
+    var n = plan.items.length + (nr && nr.t ? 1 : 0), doneN = plan.done + (nr && nr.t && nr.done ? 1 : 0);
+    var pct = n ? doneN / n : 0, C = 2 * Math.PI * 26;
     var rec = window.Sport && Sport.recording();
     var lastA = (s.activities || [])[0], lastW = s.log[s.log.length - 1];
     var row = function (it) {
@@ -161,21 +184,22 @@
     var html = '<div class="screen today-screen">' +
       '<div class="topbar">' + U.brandMark() + '<div class="spacer"></div>' + U.navBar() +
       '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + U.avatar(s) + '<span class="who-name" translate="no">' + esc(s.name) + '</span></button></div>' +
-      '<div class="buddy"><div class="buddy-face">' + BUDDY + '</div><div class="buddy-talk"><div class="buddy-hello">' + b.hello + '</div><div class="buddy-line">' + b.line + '</div>' +
+      '<div class="buddy"><div class="buddy-face">' + BUDDY + '</div><div class="buddy-talk"><div class="buddy-hello">' + b.hello + '</div><div class="buddy-line">' + (doneN >= n && n ? b.line : (plan.training ? 'Training day' : trailDay(s, new Date()) ? 'Trail day' : 'Rest day') + ' · <span translate="no">' + new Date().toLocaleDateString((window.I18N && I18N.locale || 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' }) + '</span>') + '</div>' +
       (b.badge ? '<span class="buddy-badge">' + esc(b.badge) + '</span>' : '') + '</div>' +
-      '<div class="day-ring" title="' + plan.done + ' of ' + n + ' done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="dr-bg"/><circle cx="32" cy="32" r="26" class="dr-fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + plan.done + '/' + n + '</b><span>tasks</span></div></div>' +
+      '<div class="day-ring" title="' + doneN + ' of ' + n + ' done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="dr-bg"/><circle cx="32" cy="32" r="26" class="dr-fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + doneN + '/' + n + '</b><span>tasks</span></div></div>' +
       (!routine(s).length && window.Scan && Scan.hero ? Scan.hero(s, 'home') : '') +
-      (window.Health && Health.todayCard ? Health.todayCard(s) : '') +
+      (window.Health && Health.todayCard ? Health.todayCard(s, { noCheck: routine(s).length > 0 }) : '') +
+      nextUp(s, plan, nr, doneN, n) +
       (rec ? '<div class="t-banner focusable" tabindex="0" data-go="record">● Your ' + esc(T.TYPES[rec.type].name.toLowerCase()) + ' is paused at ' + T.km(rec.d) + ' km – tap to resume</div>' : '') +
       (window.FinestQR && FinestQR.homeCard ? FinestQR.homeCard(s) : '') +
-      '<div class="section-title"><h2>Today</h2><span><span>' + (plan.training ? 'Training day' : trailDay(s, new Date()) ? 'Trail day' : 'Rest day') + '</span> · <span translate="no">' + new Date().toLocaleDateString((window.I18N && I18N.locale || 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' }) + '</span></span></div>' +
+      '<div class="section-title"><h2>Today’s plan</h2></div>' +
       '<div class="t-list">' +
       (supp.length ? '<div class="hm-card hm-supp"><div class="hm-top"><span class="hm-ico">💊</span><div class="hm-body"><b>Supplements</b><small>' + (supp.length - suppLeft.length) + ' of ' + supp.length + ' taken</small></div>' +
         (suppLeft.length > 1 ? '<button class="btn sm focusable" data-take-all>✓ Took all</button>' : '') + '</div>' +
-        supp.map(function (i) { return '<button class="hm-sup focusable' + (i.done ? ' done' : '') + (i.due && !i.done ? ' due' : '') + '" data-take="' + i.id + '" aria-label="' + (i.done ? 'Mark as not taken' : 'Mark as taken') + '"><i>' + (i.done ? '✓' : '') + '</i><span><b>' + esc(i.title) + '</b><small>' + esc(i.sub ? i.sub + ' · ' : '') + esc(i.when) + '</small></span></button>'; }).join('') + '</div>'
+        supp.map(function (i) { return '<button class="hm-sup focusable' + (i.done ? ' done' : '') + (i.due && !i.done ? ' due' : '') + '" data-take="' + i.id + '" aria-label="' + (i.done ? 'Mark as not taken' : 'Mark as taken') + '"><i>' + (i.done ? '✓' : '') + '</i><span><b>' + esc(i.title) + '</b><small>' + esc(i.sub ? i.sub + ' · ' : '') + esc(i.when) + '</small></span></button>'; }).join('') + (window.Health && Health.mini && Health.mini(s) ? '<div class="hm-mini">' + Health.mini(s) + '</div>' : '') + '</div>'
         : '<div class="t-item k-setup"><span class="t-check plain">💊</span><div class="t-body"><div class="t-when">Supplements</div><b>Add your supplements</b><span>pick from Nature’s Finest or add your own – I’ll remind you when to take them</span></div><button class="btn sm primary focusable" data-go="routine">Set up</button></div>') +
       move.map(row).join('') + weigh.map(row).join('') + '</div>' +
-      nourishCard(s, plan) +
+      nourishCard(s, nr) +
       '<div class="t-week"><div class="tw-head"><b>This week</b><span>' + active + ' active ' + (active === 1 ? 'day' : 'days') + ' · goal ' + s.settings.days + '</span>' +
       (App.share && active ? '<button class="btn sm ghost focusable" data-share-week>↗ Share</button>' : '') + '</div><div class="tw-days">' + days + '</div></div>' +
       '</div>';
@@ -193,6 +217,7 @@
     };
     var lnk = function (go, ico, name, sub) { return '<button class="set-row set-link focusable" data-go="' + go + '"><span class="set-ico">' + ico + '</span><div class="set-lab"><b>' + name + '</b><small>' + sub + '</small></div><span class="set-chev">›</span></button>'; };
     App.$('#app').innerHTML = '<div class="screen supp-screen"><div class="topbar"><h1>Routine</h1><div class="spacer"></div>' + U.navBar() + '</div>' +
+      (window.Health && Health.todayCard ? Health.todayCard(s) : '') +
       (supp.length ? '<div class="section-title"><h2>Today</h2><span>' + (supp.length - left.length) + ' of ' + supp.length + ' taken</span></div><div class="t-list">' + supp.map(row).join('') +
         (left.length > 1 ? '<button class="btn sm focusable hm-all" data-take-all>✓ Took all (' + left.length + ')</button>' : '') + '</div>'
         : '<div class="panel"><h3>Your routine is empty</h3><p class="hint">Pick from Nature’s Finest or add your own – I’ll remind you when to take them.</p><button class="btn primary focusable" data-go="routine">Set up</button></div>') +

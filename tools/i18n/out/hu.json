@@ -3652,5 +3652,13 @@
 "＋ Add meal": "＋ Étkezés hozzáadása",
 "Your routine is empty": "A rutinod üres",
 "Pick from Nature’s Finest or add your own – I’ll remind you when to take them.": "Válassz a Nature’s Finest termékeiből, vagy add hozzá a sajátjaidat – szólok, mikor kell bevenned őket.",
-"set up your routine": "állítsd be a rutinodat"
+"set up your routine": "állítsd be a rutinodat",
+"Next up": "Következő",
+"Later today": "Később ma",
+"All done": "Kész",
+"All done for today": "Mára kész",
+"Enjoy the rest of your day": "Élvezd a nap hátralévő részét",
+"Log your meals": "Naplózd az étkezéseidet",
+"{0} kcal so far": "Eddig {0} kcal",
+"Meals": "Étkezések"
 }

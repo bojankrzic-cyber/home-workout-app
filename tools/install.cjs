@@ -35,7 +35,7 @@ const path = require('path');
   await p2.screenshot({ path: out + '/n2-continue.png' });
   await p2.click('#trGo'); await p2.waitForTimeout(800);
   ok(await p2.evaluate(() => { const s = Store.active(); return s && s.settings.routine && s.settings.routine[0].pid === '5634' && Health.count(s) === 1; }), 'routine and day 1 arrived in the home-screen app');
-  ok(await p2.$('.hp-card, .hp-check'), 'Today shows the routine');
+  ok(await p2.$('.hm-supp, .hp-card'), 'Today shows the routine');
   // 3) Instagram / Chrome on iPhone: can't install → open in Safari
   ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: IOS.replace('Safari/604.1', 'Instagram 300.0'), locale: 'en-GB', serviceWorkers: 'block' });
   page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message));

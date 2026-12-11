@@ -3652,5 +3652,13 @@
 "＋ Add meal": "＋ Добави хранене",
 "Your routine is empty": "Рутината ти е празна",
 "Pick from Nature’s Finest or add your own – I’ll remind you when to take them.": "Избери от Nature’s Finest или добави свои – ще ти напомням кога да ги вземаш.",
-"set up your routine": "настрой рутината си"
+"set up your routine": "настрой рутината си",
+"Next up": "Следва",
+"Later today": "По-късно днес",
+"All done": "Готово",
+"All done for today": "Готово за днес",
+"Enjoy the rest of your day": "Наслади се на остатъка от деня",
+"Log your meals": "Запиши храненията си",
+"{0} kcal so far": "{0} kcal досега",
+"Meals": "Хранения"
 }

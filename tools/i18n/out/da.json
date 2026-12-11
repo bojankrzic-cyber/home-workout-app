@@ -3652,5 +3652,13 @@
 "＋ Add meal": "＋ Tilføj måltid",
 "Your routine is empty": "Din rutine er tom",
 "Pick from Nature’s Finest or add your own – I’ll remind you when to take them.": "Vælg fra Nature’s Finest eller tilføj dine egne – jeg minder dig om, hvornår du skal tage dem.",
-"set up your routine": "opsæt din rutine"
+"set up your routine": "opsæt din rutine",
+"Next up": "Næste",
+"Later today": "Senere i dag",
+"All done": "Færdig",
+"All done for today": "Færdig for i dag",
+"Enjoy the rest of your day": "Nyd resten af dagen",
+"Log your meals": "Log dine måltider",
+"{0} kcal so far": "{0} kcal indtil nu",
+"Meals": "Måltider"
 }

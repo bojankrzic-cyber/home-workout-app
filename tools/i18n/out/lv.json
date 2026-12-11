@@ -3652,5 +3652,13 @@
 "＋ Add meal": "＋ Pievienot maltīti",
 "Your routine is empty": "Tava rutīna ir tukša",
 "Pick from Nature’s Finest or add your own – I’ll remind you when to take them.": "Izvēlies no Nature’s Finest vai pievieno savus – es atgādināšu, kad tos lietot.",
-"set up your routine": "iestati savu rutīnu"
+"set up your routine": "iestati savu rutīnu",
+"Next up": "Nākamais",
+"Later today": "Vēlāk šodien",
+"All done": "Viss izdarīts",
+"All done for today": "Šodienai viss izdarīts",
+"Enjoy the rest of your day": "Baudi atlikušo dienu",
+"Log your meals": "Atzīmē savas maltītes",
+"{0} kcal so far": "Līdz šim {0} kcal",
+"Meals": "Maltītes"
 }

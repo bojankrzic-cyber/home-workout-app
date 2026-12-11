@@ -41,7 +41,7 @@ const path = require('path');
   ok(await page.$('.qr-save') && await page.$('.qr-inst'), 'asks: save to account + home screen');
   await page.screenshot({ path: out + '/q3-day1.png' });
   await page.click('#qrHome'); await page.waitForTimeout(500);
-  ok(await page.$('.hp-card, .hp-check'), 'Today shows the routine');
+  ok(await page.$('.hm-supp, .hp-card'), 'Today shows the routine');
   // reorder goes to the customer's own market
   const href = await page.evaluate(() => Health.reorderUrl(Store.active().settings.routine[0], null, 'supply_low'));
   ok(/^https:\/\/www\.naturesfinest\.hu\/\?s=Detox/.test(href) && /utm_campaign=supply_low/.test(href), 'reorder in the HU shop: ' + href);

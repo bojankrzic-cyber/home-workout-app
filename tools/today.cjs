@@ -56,7 +56,9 @@ const path = require('path');
   await page.screenshot({ path: out + '/t6-gym.png' });
   await page.evaluate(() => document.querySelector('.sheet-wrap').remove()); await page.waitForTimeout(250);
   ok(!(await page.$('.t-health, .kc-card, .t-recent')), 'Home is lean: no health button, calories card or recents');
-  ok(await page.$('.hm-nr'), 'Home has the Nourish card');
+  ok(await page.$('.hm-nr') || await page.$('.hm-card[data-go="nutrition"]'), 'Home has the Nourish card');
+  ok(/Next up/i.test(await page.textContent('.hm-next .nu-lab')), 'Home leads with one Next up card');
+  ok(await page.$('.hm-next .btn.primary') || await page.$('.hm-next.later, .hm-next.all'), 'Next up has one clear action (or says what comes later)');
   await page.click('[data-take-all]'); await page.waitForTimeout(300);
   ok((await page.$$('.hm-sup.done')).length === 3, 'take-all marks every supplement');
   // Routine tab and Me (with progress)

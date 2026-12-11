@@ -1642,3 +1642,14 @@ button.hm-card { display: flex; align-items: center; gap: .75rem; }
 .hm-sup.done i { background: var(--accent); } .hm-sup.done b { text-decoration: line-through; opacity: .55; }
 .hm-sup.due i { border-color: #e0a22a; }
 .hm-sup b { display: block; font-size: .95rem; } .hm-sup small { color: var(--muted); font-size: .78rem; }
+.hm-next { background: var(--accent); color: var(--on-accent); border-radius: 20px; padding: .9rem 1rem 1rem; margin: .9rem 0 .2rem; box-shadow: 0 8px 24px rgba(30, 150, 80, .22); }
+.hm-next .nu-lab { display: flex; justify-content: space-between; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin-bottom: .55rem; }
+.hm-next .nu-cnt { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.hm-next .nu-main { display: flex; align-items: center; gap: .8rem; }
+.hm-next .nu-ico { font-size: 1.9rem; }
+.hm-next .nu-t { flex: 1; min-width: 0; } .hm-next .nu-t b { display: block; font-size: 1.12rem; line-height: 1.25; } .hm-next .nu-t small { opacity: .85; font-size: .84rem; }
+.hm-next .btn.primary { background: var(--on-accent); color: var(--accent); border-color: transparent; font-weight: 700; flex: none; }
+.hm-next.later, .hm-next.all { background: var(--card); color: inherit; border: 1px solid var(--line); box-shadow: none; }
+.hm-next.later .nu-lab, .hm-next.all .nu-lab { color: var(--muted); }
+.hm-mini { margin-top: .7rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+.hm-nr.done { border-color: var(--accent); }

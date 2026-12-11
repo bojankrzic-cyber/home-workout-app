@@ -143,8 +143,8 @@
     global.Reminders.offer = offer;
 
     // Today: after the 1st check-in (the value is felt), one card – until answered or dismissed
-    var home = App.SCREENS.home;
-    App.SCREENS.home = function (p) {
+    var home = App.SCREENS.supplements;
+    App.SCREENS.supplements = function (p) {
       home(p);
       var s = st(); if (!s || !C() || !H || !H.active(s)) return;
       var r = rem();
