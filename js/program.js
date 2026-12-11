@@ -266,21 +266,32 @@
 
   function round(x, step) { return Math.round(x / step) * step; }
 
+  // Starting-load multiplier from the personal profile. Defaults are for an average ~78 kg intermediate man.
+  function startFactor(s, ex) {
+    var lower = ['noge', 'zadnjica'].indexOf((ex.groups || [])[0]) >= 0, f = 1;
+    if (s.sex === 'f') f *= lower ? 0.7 : 0.55;
+    if (s.weight) f *= Math.min(1.35, Math.max(0.7, Math.pow(s.weight / (s.sex === 'f' ? 62 : 78), 0.6)));
+    var age = s.birthYear ? new Date().getFullYear() - s.birthYear : 0;
+    if (age) f *= age >= 65 ? 0.75 : age >= 55 ? 0.85 : age >= 45 ? 0.93 : age < 18 ? 0.8 : 1;
+    return f * ({ beg: 0.75, mid: 1, adv: 1.2 }[s.level] || 1);
+  }
+  function profileKnown(s) { return !!(s.sex || s.weight || s.birthYear); }
+
   // Suggested load + reps for next exposure of an exercise (double progression)
   function suggest(state, item) {
     var ex = Exercises.BY_ID[item.id];
     var h = state.ex[item.id];
     var lo = item.reps ? item.reps[0] : 0, hi = item.reps ? item.reps[1] : 0;
     var load = h && h.load !== undefined ? h.load : (ex.load || 0);
-    // first time with no history: women start lighter – upper body ~55 %, legs and glutes ~70 % of the default
-    // (same movements and progression; only the starting estimate changes, the log takes over after set one)
-    if (!h && state.settings.sex === 'f' && ex.unit !== 'bw' && ex.unit !== 's') {
-      var lower = ['noge', 'zadnjica'].indexOf((ex.groups || [])[0]) >= 0;
-      load = ex.unit === 'stopnja' ? Math.max(1, load - (lower ? 1 : 3)) : load * (lower ? 0.7 : 0.55);
+    // first time with no history: the starting weight comes from the profile (sex, body weight, age, level);
+    // the log takes over after set one
+    var fresh = !h && (ex.unit === 'kg' || ex.unit === 'stopnja') && load > 0;
+    if (fresh) {
+      load = load * startFactor(state.settings, ex);
+      load = ex.unit === 'stopnja' ? Math.max(1, Math.round(load)) : Math.max(ex.inc || 1, load);
     }
-    if (state.settings.level === 'beg' && !h && ex.unit !== 'bw') load = ex.unit === 'stopnja' ? Math.max(1, load - 2) : Math.max(0, load * 0.75);
     var reps = lo, harder = null;
-    var why = h ? '' : 'Starting estimate – adjust after the first set';
+    var why = h ? '' : (fresh && profileKnown(state.settings) ? 'Starting weight for your profile – adjust after the first set' : 'Starting estimate – adjust after the first set');
     if (h && h.reps && h.reps.length) {
       var allTop = h.reps.every(function (r) { return r >= hi; });
       var anyLow = h.reps.some(function (r) { return r < lo; });
@@ -399,6 +410,28 @@
     return { blocks: blocks, missing: missing };
   }
 
+  // Profile focus: body parts the person wants to emphasise get an extra accessory block in every strength session
+  // (exercises not already in it, owned equipment only, joint limits respected). The session-length cap trims it first.
+  function focusBlock(state, src, blocks, key) {
+    var s = state.settings;
+    var f = (s.focus || []).filter(function (k) { return Exercises.FOCUS[k] && ['kardio', 'hyrox', 'mobilnost'].indexOf(k) < 0; });
+    if (!f.length || src.race || /^HX/.test(key)) return null;
+    if (!blocks.some(function (b) { return b.items.some(function (it) { return it.reps; }); })) return null;
+    var exclude = Object.keys(avoided(state));
+    blocks.forEach(function (b) { b.items.forEach(function (it) { exclude.push(it.id); }); });
+    var order = strengthOrder(f, exclude, owned(state));
+    var cap = s.sessionMin, n = !cap || cap >= 60 ? 3 : cap >= 40 ? 2 : 1;
+    if (!order.length) return null;
+    var h = 0; String(key).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 997; });
+    var start = order.length > n ? h % (order.length - n + 1) : 0;
+    var items = order.slice(start, start + n).map(function (id) {
+      var o = prescribe(id, 3);
+      o.rest = Exercises.BY_ID[id].compound ? 90 : 60;
+      return o;
+    });
+    return { title: 'Focus · ' + f.map(function (k) { return Exercises.FOCUS[k].name; }).join(', '), items: items };
+  }
+
   function build(state, key) {
     var src = get(state, key);
     if (!src) { key = nextSessionKey(state); src = SESSIONS[key]; }
@@ -407,7 +440,12 @@
     var ad = adapt(src, owned(state), src.race || /^HX/.test(key) || (src.opts && src.opts.type === 'hyrox'), avoided(state));
     var goal = state.settings.goal || 'general';
     var conditioning = goal === 'fatloss' || goal === 'endurance' || goal === 'hyrox';
-    var blocks = ad.blocks.map(function (b) {
+    var inBlocks = ad.blocks.slice(), fb = focusBlock(state, src, inBlocks, key);
+    if (fb) {
+      var cd = -1; inBlocks.forEach(function (b, bi) { if (cd < 0 && /Cool|Ohlaj|Stretch|Raztez/.test(b.title)) cd = bi; });
+      inBlocks.splice(cd < 0 ? inBlocks.length : cd, 0, fb);
+    }
+    var blocks = inBlocks.map(function (b) {
       return {
         title: b.title,
         items: b.items.map(function (it) {

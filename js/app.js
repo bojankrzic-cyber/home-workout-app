@@ -993,7 +993,7 @@
         row('🏃', 'of them Trail', 'run, walk or ride outdoors – the rest are gym workouts', weekRange(s.days).map(function (n) { return opt('trail', n, n + '×'); }).join('')) +
         row('📈', 'Level', '', opt('level', 'beg', 'Beginner') + opt('level', 'mid', 'Intermediate') + opt('level', 'adv', 'Advanced')) +
         row('⏱️', 'Countdown before each set', 'also chosen at the start of a workout', opt('countSec', 3, '3 s') + opt('countSec', 5, '5 s') + opt('countSec', 7, '7 s')) +
-        row('🙌', 'Hands-free sets', 'The set completes itself 6 s after the rep pacer reaches the target', opt('handsFree', true, 'On') + opt('handsFree', false, 'Off')) +
+        row('🙌', 'Hands-free sets', 'The set ends 2 s after the rep pacer reaches the target, then rest starts; left/right switch sides on their own', opt('handsFree', true, 'On') + opt('handsFree', false, 'Off')) +
         row('🗓️', '4-week block', 'started ' + esc(s.startDate), '<button class="btn sm focusable" id="newBlock">Start new block today</button>')) +
       group('Sound & voice',
         row('🔊', 'Voice coaching', esc(voiceInfo) + ' On iPhone, silent mode can mute sound outside workouts.', opt('voice', true, 'On') + opt('voice', false, 'Off') + '<button class="btn sm focusable" id="vTest">▶ Test</button>') +
@@ -1128,7 +1128,7 @@
     var side = null;   // 'L' / 'R' while a per-side exercise is running
     // hands-free sets: once the rep pacer reaches the target, the set completes itself after a short
     // grace period (time to rack the weights) – no need to press "Set done" on the TV remote
-    var AUTO_GRACE = 6, autoAt = 0;
+    var AUTO_GRACE = 2, autoAt = 0;
     var bestBefore = JSON.parse(JSON.stringify(state.ex || {}));   // personal bests at session start
     var prs = [], lastHype = '', lastMilestone = -1;
     // each line stays up at least 4 s; a newer line waits (only the latest waiting one is shown)
@@ -1153,9 +1153,9 @@
       return load > b.load || (load === b.load && reps > Math.max.apply(null, b.reps));
     }
     function lastWorkStep(k) { for (var x = k + 1; x < st.length; x++) if (st[x].id !== st[k].id) return false; return true; }
-    // Hands-free is opt-in: by default every exercise and set ends on the user's tap, so the app never runs ahead of them.
+    // Hands-free is the default: the set ends by itself after the last rep (the pacer) and per-side sets switch sides alone; it can be turned off in Settings.
     // Rest always counts down by itself; interval blocks (hard/easy, warm-up rounds) and race stations keep flowing on the clock.
-    function autoNext() { return state.settings.handsFree === true && !race; }
+    function autoNext() { return state.settings.handsFree !== false && !race; }
     var timeUp = false;   // timed step reached 0:00 and waits for the tap
     // count-in overlay: countIn() holds the clock for 3-2-1 then flashes START; softCount(n) shows the last seconds of a
     // rest without holding anything. Tap skips. Automated tests skip it unless they ask (window.__readyCountdown).
@@ -1188,11 +1188,10 @@
         countT = setTimeout(step, 1000);
       })();
     }
-    // Gate before every exercise and every set: the clock holds on a big "Start next exercise / set" button until the user
-    // is ready, then 3-2-1. Interval rounds (hard/easy), race stations and hands-free mode keep running on the clock.
+    // Only the first exercise waits for a tap (to pick the countdown). Between exercises and sets nothing asks for confirmation:
+    // rest ends or is skipped, then 3-2-1 and the next set starts.
     var gateEl = null;
     function countSec() { var c = state.settings.countSec; return c === 5 || c === 7 ? c : 3; }
-    function needGate(n) { var s = st[n]; return !noCount && !race && !autoNext() && n > 0 && s && !s.easy && !(s.interval && st[n - 1].id === s.id); }
     // the first exercise: pick the countdown for the whole workout (also in Settings), then go
     function startGate() {
       counting = true; hideReady();
@@ -1203,18 +1202,6 @@
         '<button class="btn primary focusable gate-go" id="wGo" data-autofocus>▶ Start workout</button></div>';
       el.appendChild(gateEl);
       gateEl.querySelectorAll('[data-cs]').forEach(function (b) { b.onclick = function () { state.settings.countSec = +b.getAttribute('data-cs'); Store.save(); gateEl.querySelectorAll('[data-cs]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
-      $('#wGo').onclick = function () { gateEl.remove(); Sound.unlock(); countIn(); };
-      $('#wGo').focus();
-    }
-    function gate(n) {
-      clearTimeout(countT); counting = true; hideReady();
-      var s = st[n], e = ex(s.id);
-      var reps = s.kind === 'reps' ? (s.item.reps[0] === s.item.reps[1] ? s.item.reps[0] : s.item.reps[0] + '–' + s.item.reps[1]) : null;
-      if (!gateEl) { gateEl = document.createElement('div'); gateEl.className = 'gate'; }
-      gateEl.innerHTML = '<div class="gate-box"><span>Get ready</span><b>' + esc(e.name) + '</b>' +
-        '<div class="gate-rx"><em>SET ' + s.set + ' OF ' + s.sets + '</em>' + (reps ? '<em>' + reps + ' <i>reps</i></em>' : s.kind === 'time' ? '<em>' + fmt(s.sec) + '</em>' : s.kind === 'dist' ? '<em>' + s.dist + ' m</em>' : '') + (s.perSide ? '<em>Left side first</em>' : '') + '</div>' +
-        '<button class="btn primary focusable gate-go" id="wGo" data-autofocus>' + (st[n - 1].id === s.id ? '▶ Start next set' : '▶ Start next exercise') + '</button></div>';
-      el.appendChild(gateEl);
       $('#wGo').onclick = function () { gateEl.remove(); Sound.unlock(); countIn(); };
       $('#wGo').focus();
     }
@@ -1369,8 +1356,7 @@
       // stop twice; any other way in (workout start, a tap, skip) holds the clock for the count. Race stations and the
       // easy half of an interval never wait.
       if (gateEl && gateEl.isConnected) gateEl.remove();
-      if (needGate(n)) gate(n);
-      else if (n === 0 && !noCount && !race) startGate();
+      if (n === 0 && !noCount && !race) startGate();
       else if (!race && !s.easy) { if (preCounted) goFlash(); else countIn(); }
       preCounted = false;
       var hk = hypeKey(enterHype), spokenHype = Coach.has(hk) ? hk : null;   // e.g. 'Last set, make it count.' instead of 'Set four.'
@@ -1560,7 +1546,7 @@
       autoView();
       if (phase === 'rest') {
         remain -= 0.25;
-        if (remain <= countSec() + 0.01 && remain > 0 && Math.abs(remain - Math.round(remain)) < 0.01) { Audio.beep(880, 0.12); if (!needGate(i + 1)) softCount(Math.round(remain)); }
+        if (remain <= countSec() + 0.01 && remain > 0 && Math.abs(remain - Math.round(remain)) < 0.01) { Audio.beep(880, 0.12); softCount(Math.round(remain)); }
         if (remain <= 0) { enter(i + 1); return; }
       } else {
         elapsed += 0.25;
@@ -1802,7 +1788,7 @@
         goal: es.goal || 'general', why: es.why || '', targetWeight: es.targetWeight || null, targetDate: es.targetDate || null,
         sex: es.sex || null, birthYear: es.birthYear || null, height: es.height || null, weight: es.weight || null,
         maxHr: es.maxHr || null, restHr: es.restHr || null,
-        limits: (es.limits || []).slice(), prefDays: (es.prefDays || []).slice(), sessionMin: es.sessionMin || null,
+        limits: (es.limits || []).slice(), prefDays: (es.prefDays || []).slice(), sessionMin: es.sessionMin || null, focus: (es.focus || []).slice(),
         pin: null, clearPin: false, more: !!existing,
         // new people: most own no equipment, so bodyweight is the default unless they share this household's gear
         eqMode: existing ? 'custom' : state ? 'same' : 'bw',
@@ -1844,7 +1830,6 @@
       '<div class="opt-row"><div class="k">Color</div>' + Store.COLORS.map(function (c) {
         return '<button class="swatch focusable' + (d.color === c ? ' on' : '') + '" data-fid="pe-color-' + c + '" data-pe="color" data-val=\'"' + c + '"\' style="background:' + c + '"></button>';
       }).join('') + '</div>' +
-      '<div class="opt-row"><div class="k">Training level</div>' + chip('level', 'beg', 'Beginner') + chip('level', 'mid', 'Intermediate') + chip('level', 'adv', 'Advanced') + '</div>' +
       (existing ? '' : '<div class="opt-row"><div class="k">Equipment</div>' + chip('eqMode', 'bw', '🤸 None – just my body') +
         (state ? chip('eqMode', 'same', 'Same as ' + esc(state.name)) : '') + chip('eqMode', 'pick', 'I have some – let me pick') +
         (d.eqMode === 'custom' ? chip('eqMode', 'custom', pl(d.equipment.length, NAP) + ' selected') : '') + '</div>') + '</div>';
@@ -1853,6 +1838,12 @@
       (d.more ? '<div class="pgrid">' + num('targetWeight', 'Target weight', 'kg', 0.5) +
         '<div class="pfield"><div class="k">Target date' + (d.goal === 'hyrox' ? ' (race day)' : '') + '</div><input class="field focusable" type="date" id="pDate" data-fid="pe-date" value="' + esc(d.targetDate || '') + '"></div></div>' +
         '<div class="opt-row"><div class="k">My why</div><input class="field focusable wide" id="pWhy" data-fid="pe-why" maxlength="80" placeholder="e.g. Finish my first hybrid race under 1:30" value="' + esc(d.why) + '"></div>' : '') + '</div>';
+
+    var planPanel = '<div class="panel"><h3>Training plan</h3><div class="hint">Level, body parts and session length shape every workout. Starting weights are estimated from your sex, age, body weight and level (fill in “About you”).</div>' +
+      '<div class="opt-row"><div class="k">Level</div>' + chip('level', 'beg', 'Beginner') + chip('level', 'mid', 'Intermediate') + chip('level', 'adv', 'Advanced') + '</div>' +
+      '<div class="opt-row"><div class="k">Focus body parts</div>' + ['prsa', 'hrbet', 'rame', 'roke', 'trup', 'noge', 'zadnjica'].map(function (k) { return multi('focus', k, Exercises.FOCUS[k].icon + ' ' + Exercises.FOCUS[k].name); }).join('') +
+      '<span class="hint">' + (d.focus.length ? 'Every strength workout gets an extra “Focus” block for these.' : 'None selected – balanced full-body program.') + '</span></div>' +
+      '<div class="opt-row"><div class="k">Session length</div>' + chip('sessionMin', 30, '30 min') + chip('sessionMin', 45, '45 min') + chip('sessionMin', 60, '60 min') + chip('sessionMin', 75, '75 min') + chip('sessionMin', null, 'No limit') + '</div></div>';
 
     var more = !d.more ? '<div class="opt-row"><button class="btn ghost focusable" id="pMore" data-fid="pe-more">More: body, training, heart rate, limitations, PIN ▾</button></div>' :
       '<div class="pe-cols"><div class="panel"><h3>About you</h3><div class="hint">Used for calories, heart-rate zones and BMI. Stays on this device.</div>' +
@@ -1863,7 +1854,6 @@
       '<div class="opt-row"><div class="k">Workouts per week</div>' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return chip('days', n, n + '×'); }).join('') + '</div>' +
       '<div class="opt-row"><div class="k">of them Trail</div>' + weekRange(d.days).map(function (n) { return chip('trail', n, n + '×'); }).join('') + '<span class="hint">' + weekSplit(d) + '</span></div>' +
       '<div class="opt-row"><div class="k">Preferred days</div>' + [1, 2, 3, 4, 5, 6, 0].map(function (n) { return multi('prefDays', n, DAYN[n]); }).join('') + '</div>' +
-      '<div class="opt-row"><div class="k">Session length</div>' + chip('sessionMin', 30, '30 min') + chip('sessionMin', 45, '45 min') + chip('sessionMin', 60, '60 min') + chip('sessionMin', 75, '75 min') + chip('sessionMin', null, 'No limit') + '</div>' +
       '<div class="opt-row"><div class="k">Equipment</div><div class="eq-strip">' + d.equipment.slice(0, 9).map(function (k) { return '<span class="eq-mini" title="' + esc(Exercises.EQUIP[k].name) + '">' + equipIcon(k) + '</span>'; }).join('') +
       '</div><button class="btn sm focusable" id="pEquip" data-fid="pe-equip">' + pl(d.equipment.length, NAP) + ' · edit →</button></div></div>' +
 
@@ -1883,7 +1873,7 @@
 
     root.innerHTML = '<div class="screen pe"><div class="topbar"><h1>' + (existing ? 'Profile' : Store.list().length ? 'New person' : 'Welcome – who’s training?') + '</h1>' + (existing || !window.I18N ? '' : '<div class="spacer"></div>🌐 ' + I18N.select('peLang')) + '</div>' +
       (Store.list().length || existing ? '' : '<div class="hint">Everyone in your household gets their own profile: program, weights, progress.</div>') +
-      summary + basics + goalPanel + more +
+      summary + basics + planPanel + goalPanel + more +
       '<div class="nav-row sticky-save"><button class="btn primary focusable" id="pSave">' + (existing ? 'Save profile' : 'Create profile') + '</button>' +
       (Store.list().length ? '<button class="btn ghost focusable" id="pCancel">Cancel</button>' : '') +
       (existing && Store.list().length > 1 ? '<button class="btn ghost focusable danger" id="pDel">Delete person</button>' : '') + '</div></div>';
@@ -1939,7 +1929,7 @@
       var ps = pr.settings;
       pr.name = d.name; pr.color = d.color;
       ['level', 'days', 'trail', 'goal', 'why', 'targetWeight', 'targetDate', 'sex', 'birthYear', 'height', 'maxHr', 'restHr', 'sessionMin'].forEach(function (k) { ps[k] = d[k]; });
-      ps.limits = d.limits.slice(); ps.prefDays = d.prefDays.slice();
+      ps.limits = d.limits.slice(); ps.prefDays = d.prefDays.slice(); ps.focus = d.focus.slice();
       ps.equipment = d.eqMode === 'bw' || d.eqMode === 'pick' ? [] : d.eqMode === 'same' && state ? (state.settings.equipment || []).slice() : d.equipment.slice();
       if (d.weight !== ps.weight) logWeight(pr, d.weight);
       if (d.pin) Store.setPin(pr, d.pin); else if (d.clearPin) Store.setPin(pr, null);

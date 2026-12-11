@@ -22,7 +22,8 @@
       goal: 'general', why: '', targetWeight: null, targetDate: null,
       sex: null, birthYear: null, height: null, weight: null, bodyLog: [],   // bodyLog: [{ date, kg }]
       maxHr: null, restHr: null, limits: [], prefDays: [], sessionMin: null,
-      coachVoice: 'recorded', handsFree: false, countSec: 3,   // off: every exercise and set waits for a tap (rest still counts down by itself)
+      coachVoice: 'recorded', handsFree: true, countSec: 3,   // on: the set ends by itself after the last rep and the next exercise starts after rest; off: sets wait for a tap
+      focus: [],   // body parts to emphasise (Exercises.FOCUS keys): adds a focus block to every strength session
       equipment: (global.Exercises ? Exercises.HOME_GYM : ['bike', 'rower', 'kb', 'db', 'tria', 'bench', 'kinesis', 'wall']).slice()
     };
   }
@@ -43,6 +44,9 @@
   function normalize(p) {
     var d = newProfile();
     p.settings = Object.assign(d.settings, p.settings || {});
+    // v2 flow (one-time): hands-free is the new default, also for profiles saved while it was off
+    if (p.settings.flowV !== 2) { p.settings.handsFree = true; p.settings.flowV = 2; }
+    if (!Array.isArray(p.settings.focus)) p.settings.focus = [];
     p.log = p.log || []; p.activities = p.activities || []; p.ex = p.ex || {}; p.customs = p.customs || {}; p.saved = p.saved || [];
     p.color = p.color || COLORS[0]; p.name = p.name || 'Me';
     return p;
