@@ -259,6 +259,28 @@
   // Gym rotation by count: up to 3 full body, 4 upper/lower, 5+ upper/lower with full-body days added.
   var GYM_ORDER = { 1: ['F1'], 2: ['F1', 'F2'], 3: ['F1', 'F2', 'F3'], 4: ['L1', 'U1', 'L2', 'U2'], 5: ['L1', 'U1', 'F1', 'L2', 'U2'],
     6: ['L1', 'U1', 'F1', 'L2', 'U2', 'F2'], 7: ['L1', 'U1', 'F1', 'L2', 'U2', 'F2', 'F3'] };
+  // Bodyweight programme: the same strength rotation, built with no equipment at all (always possible at home).
+  ['F1', 'F2', 'F3', 'L1', 'L2', 'U1', 'U2'].forEach(function (k) {
+    if (!SESSIONS[k]) return;
+    var o = JSON.parse(JSON.stringify(SESSIONS[k])); o.bw = true; o.name = 'Bodyweight · ' + o.name; SESSIONS['BW_' + k] = o;
+  });
+  var BW_ORDER = {};
+  Object.keys(GYM_ORDER).forEach(function (n) { BW_ORDER[n] = GYM_ORDER[n].map(function (k) { return 'BW_' + k; }); });
+  // HIIT (Rush 25): no-equipment intervals, hardest ones kept apart
+  var HIIT_SEQ = ['RUSH5', 'RUSH2', 'RUSH3', 'RUSH1', 'RUSH4', 'RUSH6', 'RUSH5'];
+  var HIIT_ORDER = {}; for (var hn = 1; hn <= 7; hn++) HIIT_ORDER[hn] = HIIT_SEQ.slice(0, hn);
+  var STYLE_TABLE = { gym: GYM_ORDER, bw: BW_ORDER, kb: KB_ORDER, hiit: HIIT_ORDER };
+  var STYLES = ['gym', 'bw', 'kb', 'hiit', 'mix'];
+  // Mix of any chosen styles: take turns (gym, kettlebell, bodyweight, HIIT …), each keeps its own rotation.
+  function mixOrder(n, list) {
+    var idx = {}, out = [];
+    for (var i = 0; i < n; i++) {
+      var st = list[i % list.length], seq = STYLE_TABLE[st][7];
+      idx[st] = idx[st] || 0; out.push(seq[idx[st] % seq.length]); idx[st]++;
+    }
+    return out;
+  }
+
   var GYM_DAYS = { 1: [3], 2: [2, 5], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6], 7: [0, 1, 2, 3, 4, 5, 6] };
   var TRAIL_PREF = [6, 0, 3, 2, 4, 1, 5];   // outdoors: weekend first
   function counts(s) {
@@ -276,8 +298,16 @@
       trailDays = TRAIL_PREF.filter(function (d) { return gymDays.indexOf(d) < 0; }).slice(0, c.trail);
     }
     var kbOwned = !s.equipment || s.equipment.indexOf('kb') >= 0;
-    var style = kbOwned && (s.style === 'kb' || s.style === 'mix') ? s.style : 'gym';
-    return { order: { gym: GYM_ORDER, kb: KB_ORDER, mix: MIX_ORDER }[style][c.gym], kb: style === 'kb', style: style, days: gymDays, trail: trailDays, gym: c.gym, trailN: c.trail, total: c.total };
+    var style = STYLES.indexOf(s.style) >= 0 ? s.style : 'gym', order;
+    if (style === 'kb' && !kbOwned) style = 'gym';
+    if (style === 'mix') {
+      var list = (s.mixOf || []).filter(function (x) { return STYLE_TABLE[x] && (x !== 'kb' || kbOwned); });
+      if (!s.mixOf) order = MIX_ORDER[c.gym];                       // earlier profiles: gym + kettlebell
+      else if (list.length >= 2) order = mixOrder(c.gym, list);
+      else if (list.length === 1) order = STYLE_TABLE[list[0]][c.gym];
+      else order = GYM_ORDER[c.gym];
+    } else order = STYLE_TABLE[style][c.gym];
+    return { order: order, kb: style === 'kb', style: style, days: gymDays, trail: trailDays, gym: c.gym, trailN: c.trail, total: c.total };
   }
 
   var WEEK_INFO = {
@@ -456,7 +486,7 @@
     if (!blocks.some(function (b) { return b.items.some(function (it) { return it.reps; }); })) return null;
     var exclude = Object.keys(avoided(state));
     blocks.forEach(function (b) { b.items.forEach(function (it) { exclude.push(it.id); }); });
-    var order = strengthOrder(f, exclude, owned(state));
+    var order = strengthOrder(f, exclude, src.bw ? [] : owned(state));
     var cap = s.sessionMin, n = !cap || cap >= 60 ? 3 : cap >= 40 ? 2 : 1;
     if (!order.length) return null;
     var h = 0; String(key).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 997; });
@@ -474,7 +504,7 @@
     if (!src) { key = nextSessionKey(state); src = SESSIONS[key]; }
     var week = blockWeek(state);
     var lvl = state.settings.level;
-    var ad = adapt(src, owned(state), src.race || /^HX/.test(key) || (src.opts && src.opts.type === 'hyrox'), avoided(state), !!src.rush);
+    var ad = adapt(src, src.bw ? [] : owned(state), src.race || /^HX/.test(key) || (src.opts && src.opts.type === 'hyrox'), avoided(state), !!src.rush);
     var goal = state.settings.goal || 'general';
     var conditioning = goal === 'fatloss' || goal === 'endurance' || goal === 'hyrox';
     var inBlocks = ad.blocks.slice(), fb = focusBlock(state, src, inBlocks, key);

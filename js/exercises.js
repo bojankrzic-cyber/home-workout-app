@@ -2254,6 +2254,9 @@
     hrbet: { name: 'Back', icon: '🔙' },
     rame: { name: 'Shoulders', icon: '🤷' },
     roke: { name: 'Arms', icon: '💪' },
+    biceps: { name: 'Biceps', icon: '💪' },
+    triceps: { name: 'Triceps', icon: '🔱' },
+    spodnji: { name: 'Lower body', icon: '🦿' },
     trup: { name: 'Core', icon: '🎯' },
     kardio: { name: 'Cardio', icon: '❤️' },
     hyrox: { name: 'Hybrid race', icon: '🏁' },
@@ -2436,6 +2439,38 @@
     if (!g.length && (all.indexOf('triceps') >= 0 || all.indexOf('biceps') >= 0 || all.indexOf('chest') >= 0)) g.push('elbow');
     return g;
   }
+
+  // Two more arm exercises: close-hand push-up (triceps) and hammer curl (biceps / forearms) – same movement frames as their parents.
+  (function () {
+    function clone(id, nid, name, muscles, cues, mu, groups) {
+      var o = JSON.parse(JSON.stringify(LIST.filter(function (e) { return e.id === id; })[0]));
+      o.id = nid; o.name = name; o.muscles = muscles; o.cues = cues; MUSCLES[nid] = mu; GROUPS[nid] = groups; LIST.push(o);
+    }
+    clone('pushup', 'diamond_pushup', 'Close-hand push-up', 'Triceps, chest, shoulders',
+      ['Hands under the chest, index fingers close together', 'Elbows brush your ribs on the way down', 'Press all the way up, body one straight line'],
+      [['triceps', 'chest'], ['delts', 'abs']], ['roke', 'prsa', 'trup']);
+    clone('db_curl', 'db_hammer_curl', 'Hammer curl', 'Biceps, forearms',
+      ['Palms face each other the whole way', 'Elbows pinned to your sides', 'Lower for 2 s to full extension'],
+      [['biceps', 'forearms'], []], ['roke']);
+    clone('db_curl', 'towel_curl', 'Towel resistance curl', 'Biceps, forearms',
+      ['Stand on the middle of a towel, hold both ends', 'Pull up as if curling, resisting with the other hand or foot', 'Squeeze 1 s at the top, lower for 3 s'],
+      [['biceps', 'forearms'], []], ['roke']);
+    var tc = LIST[LIST.length - 1]; tc.equip = ['floor']; tc.unit = 'bw'; tc.load = 0; tc.inc = 0; tc.tempo = '1-1-3'; if (tc.anim) delete tc.anim.hold;
+    PATTERN_OF.diamond_pushup = 'pushup'; PATTERNS.pushup.push('diamond_pushup');
+    PATTERN_OF.db_hammer_curl = 'curl'; PATTERN_OF.towel_curl = 'curl'; if (PATTERNS.curl) PATTERNS.curl.push('db_hammer_curl', 'towel_curl');
+  })();
+  // Finer body-part groups, derived from what each exercise trains: biceps (curls, pulls, rows), triceps (pushes, extensions), lower body (legs + glutes)
+  var BICEPS = /curl|chinup|pullup|_row|^row|susp_row|pulldown/, TRICEPS = /pushdown|pushup|dips|bench|press|thruster/;
+  Object.keys(GROUPS).forEach(function (id) {
+    var g = GROUPS[id];
+    if (g.indexOf('kardio') === 0 || g.indexOf('mobilnost') === 0) return;
+    if (BICEPS.test(id) && g.indexOf('roke') >= 0 && id.indexOf('farmers') < 0) g.push('biceps');
+    if (TRICEPS.test(id) && g.indexOf('roke') >= 0 && !/curl/.test(id)) g.push('triceps');
+    if (g.indexOf('noge') >= 0 || g.indexOf('zadnjica') >= 0) g.push('spodnji');
+  });
+  // dedicated arm work should lead its own group
+  ['db_curl', 'k_curl', 'db_hammer_curl', 'towel_curl'].forEach(function (id) { GROUPS[id] = ['biceps'].concat(GROUPS[id].filter(function (x) { return x !== 'biceps'; })); });
+  ['k_pushdown', 'band_pushdown', 'diamond_pushup', 'dips'].forEach(function (id) { GROUPS[id] = ['triceps'].concat(GROUPS[id].filter(function (x) { return x !== 'triceps'; })); });
 
   var BY_ID = {};
   LIST.forEach(function (e) {

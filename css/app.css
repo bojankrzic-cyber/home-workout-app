@@ -1653,3 +1653,7 @@ button.hm-card { display: flex; align-items: center; gap: .75rem; }
 .hm-next.later .nu-lab, .hm-next.all .nu-lab { color: var(--muted); }
 .hm-mini { margin-top: .7rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
 .hm-nr.done { border-color: var(--accent); }
+
+/* Me: rows with many chips (workout style, focus body parts) put the chips on their own line */
+.set-row.set-wrap { grid-template-columns: 2rem minmax(0, 1fr); }
+.set-row.set-wrap .set-ctrl { grid-column: 1 / -1; justify-content: flex-start; }

@@ -34,7 +34,7 @@ const path = require('path');
     const after = await p.evaluate(() => { const s = Program.build(Store.active(), 'F1'); return { min: Program.estimateMin(s), trimmed: s.trimmed, main: s.blocks[1].items.map(i => i.id + ' ' + (i.reps || []).join('-')).join(', '), joint: s.blocks.flatMap(b => b.items).filter(i => i.joint).map(i => i.swappedFrom + '→' + i.id) }; });
     log(tag, 'F1 before', before, '\n   after', after);
     await p.screenshot({ path: out + '/me-' + tag + '-home.png' });
-    await p.click('[data-go="history"]'); await p.waitForTimeout(300);
+    await p.evaluate(() => window.__go('history')); await p.waitForTimeout(300);
     await p.click('[data-fid="wl-m"]'); await p.click('[data-fid="wl-m"]'); await p.click('#wlSave'); await p.waitForTimeout(300);
     await p.screenshot({ path: out + '/me-' + tag + '-progress.png', fullPage: true });
     await p.close();

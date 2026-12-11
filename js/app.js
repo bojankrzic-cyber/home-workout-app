@@ -91,10 +91,19 @@
       if (v.localService === false) sc += 5;
       return sc;
     },
+    // Coach voice is simply male or female: the best-sounding English device voice of that kind
+    gender: function (v) {
+      var n = v.name;
+      if (/\bfemale\b/i.test(n)) return 'f';
+      if (/\bmale\b/i.test(n)) return 'm';
+      if (/\b(Daniel|Arthur|Oliver|Jamie|Evan|Nathan|Tom|Ryan|Guy|Alex|Fred|Aaron|Gordon|Lee|Rishi|Thomas|Reed|Eddy|Rocko|Ralph|Albert|Mark|David|James|George|Liam|Ethan|Brian|Christopher|Eric|Roger|Steffan|Connor|Mitchell|Prabhat|Sean|Wayne|Neil)\b/.test(n)) return 'm';
+      if (/\b(Serena|Kate|Martha|Stephanie|Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa|Libby|Sonia|Aria|Jenny|Victoria|Fiona|Kathy|Nicky|Siri|Catherine|Emma|Amy|Joanna|Ivy|Kendra|Kimberly|Salli|Heather|Hazel|Maisie|Natasha|Clara|Neerja|Veena|Zira|Linda|Sandy|Shelley|Flo|Grandma)\b/.test(n)) return 'f';
+      return '';
+    },
     pick: function () {
-      var all = Voice.list(), want = state && state.settings.voiceName;
-      var chosen = want && all.filter(function (x) { return x.v.name === want; })[0];
-      Voice.v = chosen ? chosen.v : all[0] ? all[0].v : null;
+      var all = Voice.list(), g = state && state.settings.voiceGender || 'f';
+      var same = all.filter(function (x) { return Voice.gender(x.v) === g; });
+      Voice.v = (same[0] || all.filter(function (x) { return !Voice.gender(x.v); })[0] || all[0] || {}).v || null;
     },
     init: function () {
       if (!('speechSynthesis' in window)) return;
@@ -949,6 +958,11 @@
       '<div class="mp-stats"><div><b>' + n + '</b><span>' + (n === 1 ? 'session' : 'sessions') + '</span></div><div><b>' + st + '</b><span>week streak</span></div>' +
       '<div><b>' + (last ? last.kg : (state.settings.weight || '–')) + '</b><span>kg now</span></div></div></button>';
   }
+  var FOCUS_UI = ['noge', 'zadnjica', 'spodnji', 'prsa', 'hrbet', 'rame', 'roke', 'biceps', 'triceps', 'trup'];
+  var STYLES_UI = [['gym', '🏋️ Gym'], ['bw', '🤸 Bodyweight'], ['kb', '🔔 Kettlebell'], ['hiit', '⚡ HIIT'], ['mix', '🔀 Mix']];
+  var STYLE_SUB = { gym: 'barbell, dumbbell and cable work with the equipment you own', bw: 'no equipment at all – push-ups, squats, lunges, bridges, core', kb: 'kettlebell-only sessions (needs a kettlebell in My equipment)', hiit: 'Rush 25 – short, hard intervals, no equipment', mix: 'combine styles and take turns' };
+  var STYLE_WORD = { gym: 'gym', bw: 'bodyweight', kb: 'kettlebell', hiit: 'HIIT', mix: 'mixed' };
+  function styleWord(s) { return STYLE_WORD[s.style] || 'gym'; }
   SCREENS.settings = function () {
     var s = state.settings;
     if (s.trail == null) s.trail = 0;
@@ -956,21 +970,21 @@
     function opt(key, val, label) {
       return '<button class="chip focusable' + (s[key] === val ? ' on' : '') + '" data-set="' + key + '" data-val=\'' + JSON.stringify(val) + '\'>' + label + '</button>';
     }
+    function mixChips() {
+      var cur = s.mixOf || ['gym', 'kb'];
+      return STYLES_UI.filter(function (x) { return x[0] !== 'mix'; }).map(function (x) {
+        return '<button class="chip focusable' + (cur.indexOf(x[0]) >= 0 ? ' on' : '') + '" data-mix="' + x[0] + '">' + x[1] + '</button>';
+      }).join('');
+    }
+    function focusChips() {
+      var cur = s.focus || [];
+      return '<button class="chip focusable' + (!cur.length ? ' on' : '') + '" data-focus-clear="1">⚖️ Balanced</button>' +
+        FOCUS_UI.map(function (k) { return '<button class="chip focusable' + (cur.indexOf(k) >= 0 ? ' on' : '') + '" data-focus="' + k + '">' + Exercises.FOCUS[k].icon + ' ' + Exercises.FOCUS[k].name + '</button>'; }).join('');
+    }
     function tipChip(val, label) {   // the effective state (explicit choice, else the global pilot switch)
       return '<button class="chip focusable' + (Products.enabled(state) === val ? ' on' : '') + '" data-set="tips" data-val=\'' + val + '\'>' + label + '</button>';
     }
-    // pick the coach voice; best-sounding voices first, ★ = premium/enhanced/neural quality
-    function voiceRow() {
-      var all = Voice.list().filter(function (x) { return x.score > -50; }).slice(0, 8);   // novelty/robotic voices hidden
-      if (!all.length) return '';
-      var cur = Voice.v && Voice.v.name, poor = all[0].score < 40;
-      return '<div class="set-row"><span class="set-ico">🗣️</span><div class="set-lab"><b>Coach voice</b></div><div class="set-ctrl">' + all.map(function (x) {
-        var nm = x.v.name.replace(/\s*\(.*\)\s*$/, '').replace(/^Microsoft\s+|\s+Online.*$/g, '');
-        return '<button class="chip focusable' + (x.v.name === cur ? ' on' : '') + '" data-voice="' + esc(x.v.name) + '">' + (x.score >= 40 ? '★ ' : '') + esc(nm) + ' <small>' + esc(String(x.v.lang).replace('_', '-').slice(3)) + '</small></button>';
-      }).join('') +
-        (poor ? '<span class="hint">Only basic voices on this device. iPhone: Settings → Accessibility → Spoken Content → Voices → English → download a “Premium” or “Enhanced” voice (e.g. Serena, Zoe, Jamie, Evan), then reopen the app.</span>' : '') + '</div></div>';
-    }
-    var voiceInfo = !('speechSynthesis' in window) ? 'This browser has no speech – using beeps.' : Voice.v ? 'Voice: ' + Voice.v.name + '.' : 'Uses the device’s default English voice.';
+    var voiceInfo = !('speechSynthesis' in window) ? 'This browser has no speech – using beeps.' : 'Spoken cues during workouts. On iPhone, silent mode can mute sound outside workouts.';
     // grouped like a phone's settings: one card per topic, one row per setting, links end in ›
     function row(ico, label, sub, ctrl, cls) {
       return '<div class="set-row' + (cls ? ' ' + cls : '') + '"><span class="set-ico">' + ico + '</span><div class="set-lab"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
@@ -1001,18 +1015,19 @@
         row('💡', 'Nature’s Finest product tips', Products.eligible(state) ? 'Goal-based tips on Today and after workouts – matched on this device only' : 'Shown only to adults – add your age in your profile', tipChip(true, 'On') + tipChip(false, 'Off'))) +
       group('Training',
         link('🏋️', 'My equipment', pl(nEq, NAP) + ' · ' + pl(unlocked(s.equipment || []), VAJ), 'equipment') +
+        row('🎛️', 'Workout style', STYLE_SUB[s.style] || '', STYLES_UI.map(function (x) { return opt('style', x[0], x[1]); }).join(''), 'set-wrap') +
+        (s.style === 'mix' ? row('🔀', 'Mix of', 'pick two or more – they take turns through the week', mixChips(), 'set-wrap') : '') +
         row('📅', 'Workouts per week', weekSplit(s), [1, 2, 3, 4, 5, 6, 7].map(function (n) { return opt('days', n, n + '×'); }).join('')) +
-        row('🔔', 'Weekly workouts', 'gym only, kettlebell only, or both taking turns', opt('style', 'gym', '🏋️ Gym') + opt('style', 'kb', '🔔 Kettlebell') + opt('style', 'mix', '🔀 Both')) +
-        row('🏃', 'of them Trail', 'run, walk or ride outdoors – the rest are gym workouts', weekRange(s.days).map(function (n) { return opt('trail', n, n + '×'); }).join('')) +
+        row('🏃', 'of them Trail', 'run, walk or ride outdoors – the rest are ' + styleWord(s) + ' workouts', weekRange(s.days).map(function (n) { return opt('trail', n, n + '×'); }).join('')) +
         row('📈', 'Level', '', opt('level', 'beg', 'Beginner') + opt('level', 'mid', 'Intermediate') + opt('level', 'adv', 'Advanced')) +
+        row('⏳', 'Session length', 'longer plans are trimmed to fit', [[30, '30 min'], [45, '45 min'], [60, '60 min'], [75, '75 min'], [null, 'No limit']].map(function (x) { return opt('sessionMin', x[0], x[1]); }).join('')) +
         row('⏱️', 'Countdown before each set', 'also chosen at the start of a workout', opt('countSec', 3, '3 s') + opt('countSec', 5, '5 s') + opt('countSec', 7, '7 s')) +
         row('🙌', 'Hands-free sets', 'The set ends 2 s after the rep pacer reaches the target, then rest starts; left/right switch sides on their own', opt('handsFree', true, 'On') + opt('handsFree', false, 'Off')) +
         row('🗓️', '4-week block', 'started ' + esc(s.startDate), '<button class="btn sm focusable" id="newBlock">Start new block today</button>')) +
+      group('Focus body parts', row('🎯', 'Emphasise', (s.focus || []).length ? 'every strength workout gets an extra “Focus” block for these' : 'none selected – balanced full-body program', focusChips(), 'set-wrap')) +
       group('Sound & voice',
-        row('🔊', 'Voice coaching', esc(voiceInfo) + ' On iPhone, silent mode can mute sound outside workouts.', opt('voice', true, 'On') + opt('voice', false, 'Off') + '<button class="btn sm focusable" id="vTest">▶ Test</button>') +
-        voiceRow() +
-        row('🔔', 'Beeps', '', opt('beeps', true, 'On') + opt('beeps', false, 'Off')) +
-        row('📺', 'TV preview – seconds per exercise', '', opt('previewSec', 10, '10 s') + opt('previewSec', 15, '15 s') + opt('previewSec', 25, '25 s'))) +
+        row('🔊', 'Voice coaching', esc(voiceInfo), opt('voice', true, 'On') + opt('voice', false, 'Off') + '<button class="btn sm focusable" id="vTest">▶ Test</button>') +
+        (('speechSynthesis' in window) ? row('🗣️', 'Coach voice', 'for the device voice – the recorded English coach keeps its own', opt('voiceGender', 'f', 'Female') + opt('voiceGender', 'm', 'Male')) : '')) +
       group('Data & privacy',
         row('💾', 'Backup', 'Everyone’s data is stored on this device. The export includes all profiles – use it to move data between phone and TV.',
           '<button class="btn sm focusable" id="exp">⬇ Export</button><label class="btn sm focusable" tabindex="0" id="impL">⬆ Import<input type="file" id="imp" accept="application/json" hidden></label>') +
@@ -1020,19 +1035,29 @@
       '<div class="set-foot hint"><span class="kbd">← ↑ → ↓</span> move · <span class="kbd">OK</span> select / set done · <span class="kbd">↩</span> back · <span class="kbd">▶❚❚</span> pause</div></div>';
     $$('[data-set]').forEach(function (b) {
       b.onclick = function () {
-        s[b.getAttribute('data-set')] = JSON.parse(b.getAttribute('data-val'));
+        var key = b.getAttribute('data-set');
+        s[key] = JSON.parse(b.getAttribute('data-val'));
+        if (key === 'voiceGender') { Voice.pick(); Sound.unlock(); Voice.say('Hi ' + state.name + '. I will be your coach today. Three, two, one, go!'); }
         if (s.trail != null && s.trail >= s.days) s.trail = s.days - 1;   // at least one gym workout stays
         Store.save();
         refresh();
       };
     });
-    $$('[data-voice]').forEach(function (b) {
+    $$('[data-mix]').forEach(function (b) {
       b.onclick = function () {
-        s.voiceName = b.getAttribute('data-voice'); Store.save(); Voice.pick();
-        Sound.unlock(); Voice.say('Hi ' + state.name + '. I will be your coach today. Three, two, one, go!');
-        refresh();
+        var cur = (s.mixOf || ['gym', 'kb']).slice(), k = b.getAttribute('data-mix'), i = cur.indexOf(k);
+        if (i >= 0) { if (cur.length > 2) cur.splice(i, 1); else return toast('Pick at least two'); } else cur.push(k);
+        s.mixOf = cur; Store.save(); refresh();
       };
     });
+    $$('[data-focus]').forEach(function (b) {
+      b.onclick = function () {
+        var cur = (s.focus || []).slice(), k = b.getAttribute('data-focus'), i = cur.indexOf(k);
+        if (i >= 0) cur.splice(i, 1); else cur.push(k);
+        s.focus = cur; Store.save(); refresh();
+      };
+    });
+    $$('[data-focus-clear]').forEach(function (b) { b.onclick = function () { s.focus = []; Store.save(); refresh(); }; });
     $('#vTest').onclick = function () {
       Sound.unlock(); Sound.session(true);
       Audio.beep(880, 0.15); setTimeout(function () { Audio.beep(1320, 0.25); }, 250);
@@ -1854,7 +1879,7 @@
 
     var planPanel = '<div class="panel"><h3>Training plan</h3><div class="hint">Level, body parts and session length shape every workout. Starting weights are estimated from your sex, age, body weight and level (fill in “About you”).</div>' +
       '<div class="opt-row"><div class="k">Level</div>' + chip('level', 'beg', 'Beginner') + chip('level', 'mid', 'Intermediate') + chip('level', 'adv', 'Advanced') + '</div>' +
-      '<div class="opt-row"><div class="k">Focus body parts</div>' + ['prsa', 'hrbet', 'rame', 'roke', 'trup', 'noge', 'zadnjica'].map(function (k) { return multi('focus', k, Exercises.FOCUS[k].icon + ' ' + Exercises.FOCUS[k].name); }).join('') +
+      '<div class="opt-row"><div class="k">Focus body parts</div>' + ['noge', 'zadnjica', 'spodnji', 'prsa', 'hrbet', 'rame', 'roke', 'biceps', 'triceps', 'trup'].map(function (k) { return multi('focus', k, Exercises.FOCUS[k].icon + ' ' + Exercises.FOCUS[k].name); }).join('') +
       '<span class="hint">' + (d.focus.length ? 'Every strength workout gets an extra “Focus” block for these.' : 'None selected – balanced full-body program.') + '</span></div>' +
       '<div class="opt-row"><div class="k">Session length</div>' + chip('sessionMin', 30, '30 min') + chip('sessionMin', 45, '45 min') + chip('sessionMin', 60, '60 min') + chip('sessionMin', 75, '75 min') + chip('sessionMin', null, 'No limit') + '</div></div>';
 
@@ -1963,7 +1988,7 @@
   };
   // workouts per week: how many of them can be Trail (at least one gym workout stays), and the split as a line
   function weekRange(days) { var o = []; for (var k = 0; k < Math.max(1, Math.min(7, days || 5)); k++) o.push(k); return o; }
-  function weekSplit(s) { var c = Program.counts(s); return c.gym + '× gym · ' + c.trail + '× Trail'; }
+  function weekSplit(s) { var c = Program.counts(s); return c.gym + '× ' + styleWord(s) + ' · ' + c.trail + '× Trail'; }
   // one body-weight entry per day; the latest entry is the current weight
   function logWeight(pr, kg) {
     var s = pr.settings; s.weight = kg;
