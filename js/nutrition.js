@@ -54,7 +54,7 @@
   function age(s) { return s.birthYear ? new Date().getFullYear() - s.birthYear : null; }
 
   // Daily targets from the profile. null when the body basics are missing.
-  function targets(s) {
+  function targets(s, training) {
     var a = age(s), w = s.weight, h = s.height;
     if (!(w && h && a && (s.sex === 'm' || s.sex === 'f'))) return null;
     var bmr = 10 * w + 6.25 * h - 5 * a + (s.sex === 'm' ? 5 : -161);
@@ -62,11 +62,11 @@
     var tdee = bmr * af;
     var adj = { fatloss: -0.15, muscle: 0.07, strength: 0.04, endurance: 0.05, hyrox: 0.05 }[s.goal] || 0;
     var floor = s.sex === 'm' ? 1500 : 1200;
-    var kcal = Math.max(floor, r(tdee * (1 + adj), 10));
+    var kcal = Math.max(floor, r(tdee * (1 + adj) * (training === true ? 1.05 : training === false ? 0.97 : 1), 10));
     var gkg = { muscle: 2.0, strength: 1.8, fatloss: 2.0, endurance: 1.5, hyrox: 1.7 }[s.goal] || 1.6;
     if (a >= 60) gkg += 0.2;                                                     // older adults need a little more
     var p = r(w * gkg, 5), f = r(kcal * 0.27 / 9, 5), c = Math.max(0, r((kcal - p * 4 - f * 9) / 4, 5));
-    return { kcal: kcal, p: p, c: c, f: f, water: Math.max(1500, r(w * 35, 50)), tdee: r(tdee, 10), floor: floor };
+    return { kcal: kcal, p: p, c: c, f: f, water: Math.max(1500, r(w * 35, 50)) + (training === true ? 500 : 0), tdee: r(tdee, 10), floor: floor };
   }
 
   function entries(s, ds) { var m = s.settings && s.settings.food || s.food || {}; return m[ds] || []; }
@@ -145,7 +145,36 @@
     return null;
   }
 
-  global.Nutrition = { MEALS: MEALS, FOODS: FOODS, targets: targets, entries: entries, total: total, add: add, remove: remove, addWater: addWater, waterOf: waterOf, recents: recents, search: search, week: week, nudge: nudge, ymd: ymd, age: age };
+  // copy a whole day (e.g. yesterday → today) – the quickest way to log a repeated routine
+  function copyDay(s, from, to) {
+    var src = entries(s, from).slice(), m = food(s); if (!src.length) return 0;
+    m[to] = (m[to] || []).concat(src.map(function (e) { return Object.assign({}, e, { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }); }));
+    return src.length;
+  }
+
+  // ---- Open Food Facts (barcode → per-100 g values). Only the barcode leaves the device.
+  var OFF = 'https://world.openfoodfacts.org/api/v2/product/';
+  function fromOff(j) {
+    var p = j && j.status !== 0 && j.product; if (!p) return null;
+    var n = p.nutriments || {}, kc = n['energy-kcal_100g'];
+    if (kc == null && n['energy-kj_100g'] != null) kc = n['energy-kj_100g'] / 4.184;
+    if (kc == null) return null;
+    var sq = parseFloat(p.serving_quantity);
+    return { name: (p.product_name || '').trim() || 'Product', brand: String((p.brands || '').split(',')[0] || '').trim(),
+      per100: { kcal: Math.round(kc), p: +(n.proteins_100g || 0).toFixed(1), c: +(n.carbohydrates_100g || 0).toFixed(1), f: +(n.fat_100g || 0).toFixed(1) },
+      servingG: sq > 0 && sq < 1000 ? Math.round(sq) : null, servingText: p.serving_size || '' };
+  }
+  function scale(per100, grams) { var k = grams / 100; return { kcal: Math.round(per100.kcal * k), p: Math.round(per100.p * k), c: Math.round(per100.c * k), f: Math.round(per100.f * k) }; }
+  function cacheGet(code) { try { return JSON.parse(localStorage.getItem('fs.off.' + code) || 'null'); } catch (e) { return null; } }
+  function cachePut(code, v) { try { localStorage.setItem('fs.off.' + code, JSON.stringify(v)); } catch (e) {} }
+  function lookup(code) {
+    var c = cacheGet(code); if (c) return Promise.resolve(c);
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    return fetch(OFF + encodeURIComponent(code) + '.json?fields=product_name,brands,nutriments,serving_size,serving_quantity').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { var v = fromOff(j); if (v) cachePut(code, v); return v; });
+  }
+
+  global.Nutrition = { copyDay: copyDay, fromOff: fromOff, scale: scale, lookup: lookup, MEALS: MEALS, FOODS: FOODS, targets: targets, entries: entries, total: total, add: add, remove: remove, addWater: addWater, waterOf: waterOf, recents: recents, search: search, week: week, nudge: nudge, ymd: ymd, age: age };
 
   // ------------------------------------------------------------------ UI
   (global.FS_MODULES = global.FS_MODULES || []).push(function (App) {
@@ -165,13 +194,19 @@
       return '<div class="nr-bar"><div class="nr-bar-h"><span>' + label + '</span><b>' + val + (max ? ' / ' + max : '') + ' ' + unit + '</b></div><div class="nr-track"><i style="width:' + pct + '%"></i></div></div>';
     }
 
+    function trainingDay(s, ds0) {
+      try { var dt = new Date(ds0 + 'T12:00:00'); return Program.plan(s).days.indexOf(dt.getDay()) >= 0; } catch (e) { return null; }
+    }
     App.SCREENS.nutrition = function () {
-      var s = st(), set = s.settings, d = ds(), isToday = d === ymd(), t = N.targets(set), list = N.entries(s, d), tot = N.total(list), water = N.waterOf(s, d);
+      var s = st(), set = s.settings, d = ds(), isToday = d === ymd(), tday = trainingDay(s, d), t = N.targets(set, tday), list = N.entries(s, d), tot = N.total(list), water = N.waterOf(s, d);
       var left = t ? t.kcal - tot.kcal : null;
       var hero = '<div class="panel nr-hero">' +
         '<div class="nr-ringbox">' + ring(tot.kcal, t ? t.kcal : 0) + '<div class="nr-ring-c"><b>' + (t ? Math.abs(left) : tot.kcal) + '</b><small>' + (t ? (left >= 0 ? 'kcal left' : 'kcal over') : 'kcal eaten') + '</small></div></div>' +
         '<div class="nr-bars">' + bar('🥩 Protein', tot.p, t ? t.p : 0, 'g') + bar('🍚 Carbs', tot.c, t ? t.c : 0, 'g') + bar('🥑 Fat', tot.f, t ? t.f : 0, 'g') + '</div></div>';
       var setup = t ? '' : '<button class="panel nr-setup focusable" data-go="profileEdit" data-p=\'{"id":"' + s.id + '"}\'><b>🎯 Get your daily targets</b><small>Add sex, birth year, height and weight in “About you” – I’ll estimate calories, protein and water for your goal.</small></button>';
+      var dayChip = t ? '<div class="hint nr-day-note">' + (tday ? '🏋️ Training day – a little more energy and water are built in.' : '🛋️ Rest day – slightly lower energy target.') + '</div>' : '';
+      var gap = t && isToday ? proteinGap(t, tot) : '';
+      var copy = isToday && !list.length && N.entries(s, ymd(new Date(Date.now() - 864e5))).length ? '<button class="btn focusable" data-ncopy="1">↺ Copy yesterday</button>' : '';
       var wRow = '<div class="panel nr-water"><div class="nr-bar-h"><span>💧 Water</span><b>' + (water / 1000).toFixed(2).replace(/\.?0+$/, '') + (t ? ' / ' + (t.water / 1000).toFixed(1) : '') + ' L</b></div>' +
         '<div class="nr-track"><i style="width:' + (t ? Math.min(100, Math.round(water / t.water * 100)) : Math.min(100, Math.round(water / 20))) + '%"></i></div>' +
         '<div class="opt-row"><button class="chip focusable" data-nw="-250">− 250 ml</button><button class="chip focusable" data-nw="250">＋ 250 ml</button><button class="chip focusable" data-nw="500">＋ 500 ml</button></div></div>';
@@ -192,12 +227,21 @@
         '<div class="topbar">' + U.brandMark() + '<span class="chip on">Nourish</span><div class="spacer"></div>' + U.navBar() +
         '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + U.avatar(s) + '<span class="who-name" translate="no">' + esc(s.name) + '</span></button></div>' +
         (isToday ? '' : '<div class="hint nr-back">Viewing ' + esc(d) + ' <button class="chip focusable" data-nday="' + ymd() + '">Back to today</button></div>') +
-        setup + hero + wRow + meals + wkHtml + nuHtml + sup +
+        setup + hero + dayChip + copy + gap + wRow + meals + wkHtml + nuHtml + sup +
         '<div class="hint">Targets are estimates from your profile, not medical advice. Food supplements are not a substitute for a varied, balanced diet and a healthy lifestyle.</div></div>';
       bind();
     };
 
+    // after 15:00 with a real protein gap: one calm suggestion (food first, the shake as an option)
+    function proteinGap(t, tot) {
+      var left = t.p - tot.p, h = new Date().getHours();
+      if (left < 20 || h < 15) return '';
+      var pr = window.Products && Products.ITEMS.filter(function (x) { return x.id === 'protein'; })[0], g = pr && /(\d+) g/.exec(pr.claim || '');
+      return '<div class="panel nr-gap"><b>🥩 ' + left + ' g protein still open today</b><small>Skyr, cottage cheese, eggs, tofu or chicken close it easily.</small>' +
+        (pr && g ? '<button class="btn sm focusable" data-go="product" data-p=\'{"id":"protein","src":"nourish"}\'>Or a scoop of ' + esc(pr.name) + ' · ' + g[1] + ' g</button>' : '') + '</div>';
+    }
     function bind() {
+      $$('[data-ncopy]').forEach(function (b) { b.onclick = function () { var n = N.copyDay(st(), ymd(new Date(Date.now() - 864e5)), ymd()); App.save(); App.toast('Copied ' + n + ' items from yesterday'); App.refresh(); }; });
       $$('[data-nw]').forEach(function (b) { b.onclick = function () { N.addWater(st(), ds(), +b.getAttribute('data-nw')); App.save(); App.refresh(); }; });
       $$('[data-nday]').forEach(function (b) { b.onclick = function () { viewDate = b.getAttribute('data-nday') === ymd() ? null : b.getAttribute('data-nday'); App.refresh(); }; });
       $$('[data-ndel]').forEach(function (b) { b.onclick = function () { N.remove(st(), ds(), b.getAttribute('data-ndel')); App.save(); App.refresh(); }; });
@@ -223,7 +267,7 @@
           (custom ? '<div class="nr-custom"><input class="field focusable" id="ncName" maxlength="40" placeholder="What did you eat?"><div class="opt-row"><input class="field focusable" id="ncKcal" inputmode="decimal" placeholder="kcal"><input class="field focusable" id="ncP" inputmode="decimal" placeholder="protein g"><input class="field focusable" id="ncC" inputmode="decimal" placeholder="carbs g"><input class="field focusable" id="ncF" inputmode="decimal" placeholder="fat g"></div>' +
             '<div class="actions"><button class="btn primary focusable" id="ncSave">Add</button><button class="btn ghost focusable" id="ncBack">Back</button></div></div>' :
             '<input class="field focusable" id="nq" placeholder="Search foods…" value="' + esc(q || '') + '" autocomplete="off">' +
-            '<div class="opt-row nr-qty">' + [0.5, 1, 1.5, 2].map(function (v) { return '<button class="chip focusable' + (qty === v ? ' on' : '') + '" data-nq="' + v + '">' + (v === 0.5 ? '½' : v) + ' ×</button>'; }).join('') + '<button class="chip focusable" id="ncOpen">✎ Custom</button></div>' +
+            '<div class="opt-row nr-qty">' + [0.5, 1, 1.5, 2].map(function (v) { return '<button class="chip focusable' + (qty === v ? ' on' : '') + '" data-nq="' + v + '">' + (v === 0.5 ? '½' : v) + ' ×</button>'; }).join('') + '<button class="chip focusable" id="ncScan">📷 Scan barcode</button><button class="chip focusable" id="ncOpen">✎ Custom</button></div>' +
             (rec.length ? '<div class="section-title"><h2>Recent</h2></div>' + rec.map(function (x, i) { return row(x, i, 'r'); }).join('') : '') +
             '<div class="section-title"><h2>' + (q ? 'Results' : 'Common foods') + '</h2></div>' + (res.map(function (x, i) { return row(x, i, 's'); }).join('') || '<div class="hint">Nothing found – add it with ✎ Custom.</div>'));
         var qi = sh.querySelector('#nq');
@@ -235,6 +279,7 @@
             N.add(st(), ds(), meal, it, qty); App.save(); closeAdd(); App.toast('Added ' + it.name); App.refresh();
           };
         });
+        var sc = sh.querySelector('#ncScan'); if (sc) sc.onclick = function () { closeAdd(); App.go('scan', { food: meal }); };
         var o = sh.querySelector('#ncOpen'); if (o) o.onclick = function () { custom = true; render(''); };
         var bk = sh.querySelector('#ncBack'); if (bk) bk.onclick = function () { custom = false; render(''); };
         var sv = sh.querySelector('#ncSave');
@@ -249,6 +294,35 @@
       }
       render('');
     }
+    // barcode result: product from Open Food Facts → pick grams and meal
+    App.SCREENS.foodItem = function (p) {
+      var meal = p.meal || 'snack';
+      App.$('#app').innerHTML = '<div class="screen"><div class="topbar"><h1>Barcode ' + esc(p.code) + '</h1></div><div class="panel" id="fiBody"><div class="hint">Looking it up…</div></div></div>';
+      N.lookup(p.code).then(function (it) { render(it); }, function () { render(null); });
+      function render(it) {
+        var b = $('#fiBody'); if (!b) return;
+        if (!it) { b.innerHTML = '<h3>Not found</h3><p class="hint">This barcode is not in the open food database (or you are offline). Add it by hand instead.</p><div class="actions"><button class="btn primary focusable" id="fiManual">✎ Add by hand</button><button class="btn ghost focusable" data-back>Back</button></div>'; $('#fiManual').onclick = function () { App.back(); }; return; }
+        var g = it.servingG || 100, chips = [it.servingG ? [it.servingG, 'serving ' + it.servingG + ' g'] : null, [50, '50 g'], [100, '100 g'], [150, '150 g'], [200, '200 g']].filter(Boolean), m = meal;
+        function draw() {
+          var v = N.scale(it.per100, g);
+          b.innerHTML = '<h3>' + esc((it.brand ? it.brand + ' · ' : '') + it.name) + '</h3><div class="hint">per 100 g: ' + it.per100.kcal + ' kcal · ' + it.per100.p + ' g protein · ' + it.per100.c + ' g carbs · ' + it.per100.f + ' g fat</div>' +
+            '<div class="opt-row">' + chips.map(function (c) { return '<button class="chip focusable' + (g === c[0] ? ' on' : '') + '" data-fg="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '<input class="field focusable" id="fiG" inputmode="decimal" value="' + g + '" aria-label="grams" style="max-width:6rem"> g</div>' +
+            '<div class="panel nr-fi-total"><b>' + v.kcal + ' kcal</b> · ' + v.p + ' g protein · ' + v.c + ' g carbs · ' + v.f + ' g fat</div>' +
+            '<div class="opt-row">' + N.MEALS.map(function (x) { return '<button class="chip focusable' + (m === x.k ? ' on' : '') + '" data-fm="' + x.k + '">' + x.ico + ' ' + x.name + '</button>'; }).join('') + '</div>' +
+            '<div class="actions"><button class="btn primary focusable" id="fiAdd">Add</button><button class="btn ghost focusable" data-back>Cancel</button></div>';
+          $$('[data-fg]', b).forEach(function (x) { x.onclick = function () { g = +x.getAttribute('data-fg'); draw(); }; });
+          $$('[data-fm]', b).forEach(function (x) { x.onclick = function () { m = x.getAttribute('data-fm'); draw(); }; });
+          $('#fiG').onchange = function () { var n = parseFloat(String(this.value).replace(',', '.')); if (n > 0 && n <= 2000) g = n; draw(); };
+          $('#fiAdd').onclick = function () {
+            var n = parseFloat(String($('#fiG').value).replace(',', '.')); if (!(n > 0 && n <= 2000)) { App.toast('Enter the grams'); return; }
+            var vv = N.scale(it.per100, n);
+            N.add(st(), ymd(), m, { name: (it.brand ? it.brand + ' ' : '') + it.name, serving: Math.round(n) + ' g', kcal: vv.kcal, p: vv.p, c: vv.c, f: vv.f }, 1);
+            App.save(); App.toast('Added ' + it.name); App.back();
+          };
+        }
+        draw();
+      }
+    };
     document.addEventListener('keydown', function (e) {
       if (document.querySelector('.nr-sheet') && App.isKey(e.keyCode, 'BACK') && !/INPUT/.test((document.activeElement || {}).tagName)) { e.stopPropagation(); e.preventDefault(); closeAdd(); }
     }, true);

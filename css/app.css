@@ -1580,3 +1580,5 @@ a.btn { text-decoration: none; color: var(--text); }
 .nr-food { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .7rem .9rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; text-align: left; cursor: pointer; width: 100%; margin-bottom: .4rem; }
 .nr-food small { display: block; color: var(--muted); } .nr-food i { font-style: normal; font-size: 1.3rem; color: var(--accent); } .nr-food:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
 .nr-custom { display: flex; flex-direction: column; gap: .7rem; } .nr-qty { flex-wrap: wrap; }
+.nr-day-note { margin: 0 .2rem; } .nr-gap { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; border-color: var(--accent-2); } .nr-gap small { color: var(--muted); }
+.nr-fi-total { background: var(--card-2); }

@@ -28,6 +28,16 @@ ok(N.recents(s, 5, new Date(d + 'T12:00:00')).some(x => x.name === 'Soup'), 'rec
 ok(N.nudge(Object.assign({}, base, { goal: 'fatloss', bodyLog: [{ date: '2026-10-01', kg: 80 }, { date: '2026-10-10', kg: 80 }, { date: '2026-10-20', kg: 80.1 }] })).kcal === -100, 'flat weight on a cut → nudge');
 ok(N.nudge(Object.assign({}, base, { goal: 'fatloss', bodyLog: [{ date: '2026-10-01', kg: 80 }] })) === null, 'no nudge from one weigh-in');
 
+const tt = N.targets(base, true), tr = N.targets(base, false);
+ok(tt.kcal > t.kcal && tr.kcal < t.kcal && tt.water > tr.water, 'training day > base > rest day');
+const off = N.fromOff({ status: 1, product: { product_name: 'Skyr', brands: 'Acme,Foo', serving_quantity: '150', nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, carbohydrates_100g: 4, fat_100g: 0.2 } } });
+ok(off && off.name === 'Skyr' && off.brand === 'Acme' && off.servingG === 150 && off.per100.kcal === 63, 'OFF parse: ' + JSON.stringify(off));
+ok(N.fromOff({ status: 0 }) === null && N.fromOff({ status: 1, product: { product_name: 'x', nutriments: {} } }) === null, 'OFF without energy → null');
+ok(N.fromOff({ status: 1, product: { product_name: 'kJ only', nutriments: { 'energy-kj_100g': 418.4 } } }).per100.kcal === 100, 'kJ converted');
+ok(JSON.stringify(N.scale(off.per100, 200)) === JSON.stringify({ kcal: 126, p: 22, c: 8, f: 0 }), 'scale: ' + JSON.stringify(N.scale(off.per100, 200)));
+const s2 = { settings: { food: {}, water: {} } }; N.add(s2, '2026-11-01', 'lunch', { name: 'A', kcal: 100, p: 5, c: 1, f: 1 }, 1);
+ok(N.copyDay(s2, '2026-11-01', '2026-11-02') === 1 && N.entries(s2, '2026-11-02')[0].id !== N.entries(s2, '2026-11-01')[0].id, 'copy day gives new ids');
+
 // ---- screen
 (async () => {
   const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path');
@@ -45,6 +55,23 @@ ok(N.nudge(Object.assign({}, base, { goal: 'fatloss', bodyLog: [{ date: '2026-10
   await page.evaluate(() => { const s = App.state().settings; Object.assign(s, { sex: 'f', birthYear: 1990, height: 168, weight: 65, goal: 'general' }); App.save(); App.refresh(); });
   await page.waitForTimeout(300);
   ok(!(await page.$('.nr-setup')) && /kcal left/.test(await page.textContent('.nr-hero')), 'targets shown with a profile');
+  // yesterday + copy
+  await page.evaluate(() => { const S = App.state(), y = Nutrition.ymd(new Date(Date.now() - 864e5)); Nutrition.add(S, y, 'breakfast', { name: 'Yday oats', kcal: 300, p: 10, c: 40, f: 5 }, 1); App.save(); App.refresh(); });
+  await page.waitForTimeout(300);
+  await page.click('[data-ncopy]'); await page.waitForTimeout(400);
+  ok(/Yday oats/.test(await page.textContent('.nr-meal')), 'copy yesterday');
+  await page.click('[data-ndel]'); await page.waitForTimeout(300);
+  // barcode result (Open Food Facts mocked)
+  await page.route(/openfoodfacts\.org/, r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ status: 1, product: { product_name: 'Skyr natural', brands: 'Acme', serving_quantity: 150, nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, carbohydrates_100g: 4, fat_100g: 0.2 } } }) }));
+  await page.evaluate(() => App.go('foodItem', { code: '7612345678900', meal: 'breakfast' })); await page.waitForTimeout(600);
+  ok(/Skyr natural/.test(await page.textContent('#fiBody')) && /95 kcal/.test(await page.textContent('.nr-fi-total')), 'barcode product + 150 g serving: ' + await page.textContent('#fiBody'));
+  await page.click('[data-fg="200"]'); await page.click('#fiAdd'); await page.waitForTimeout(500);
+  ok(/Skyr natural/.test(await page.textContent('.nr-meal')) && (await page.evaluate(() => Nutrition.total(Nutrition.entries(App.state(), Nutrition.ymd())).p)) === 22, 'barcode food added (200 g → 22 g protein)');
+  await page.click('[data-ndel]'); await page.waitForTimeout(300);
+  await page.click('[data-nadd="breakfast"]'); await page.waitForTimeout(300);
+  ok(await page.$('#ncScan'), 'scan barcode chip in the add sheet'); await page.click('#ncScan'); await page.waitForTimeout(500);
+  ok(/Scan a food barcode/.test(await page.textContent('.topbar')), 'scanner opens in food mode');
+  await page.evaluate(() => App.go('nutrition')); await page.waitForTimeout(300);
   await page.click('[data-nadd="breakfast"]'); await page.waitForTimeout(300);
   await page.fill('#nq', 'egg'); await page.waitForTimeout(200);
   await page.click('.nr-food >> nth=0'); await page.waitForTimeout(400);

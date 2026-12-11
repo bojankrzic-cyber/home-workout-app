@@ -119,9 +119,10 @@
       App.ask('This code is not a product guide. Open the link?', 'Open', function () { global.open(hit.url, '_blank', 'noopener'); });
     }
 
-    App.SCREENS.scan = function () {
+    App.SCREENS.scan = function (sp) {
+      var foodMeal = sp && sp.food;
       var stream = null, alive = true, raf = 0, detector = null, canvas = null, ctx = null, busy = false, frame = 0, t0 = Date.now(), helped = false;
-      App.$('#app').innerHTML = '<div class="screen scan-screen"><div class="topbar"><h1>Scan your product</h1></div>' +
+      App.$('#app').innerHTML = '<div class="screen scan-screen"><div class="topbar"><h1>' + (foodMeal ? 'Scan a food barcode' : 'Scan your product') + '</h1></div>' +
         '<div class="scan-cam" id="scCam"><video id="scVid" playsinline muted></video><div class="scan-frame"><i></i><i></i><i></i><i></i></div>' +
         '<button class="btn sm focusable scan-torch" id="scTorch" hidden>🔦 Light</button></div>' +
         '<div class="scan-acts"><button class="btn primary focusable" id="scShot">📸 Scan now</button><label class="btn focusable" tabindex="0" id="scPhotoL">📷 Take a photo of the code<input type="file" id="scPhoto" accept="image/*" capture="environment" hidden></label></div>' +
@@ -137,6 +138,12 @@
       }
       App.onCleanup(stop);
       function found(text) {
+        if (foodMeal) {                                                  // Nourish: a food barcode → product lookup
+          var code = String(text).replace(/\D/g, '');
+          if (!/^\d{8,14}$/.test(code)) { var fh = $('#scHint'); fh.classList.add('more'); fh.textContent = 'That is not a food barcode – hold the EAN barcode of the pack in the frame.'; return false; }
+          if (navigator.vibrate) navigator.vibrate(60);
+          stop(); App.go('foodItem', { code: code, meal: foodMeal }, true); return true;
+        }
         var hit = resolve(text);
         if (!hit || hit.ours) {
           var hh = $('#scHint'); hh.classList.add('more');
