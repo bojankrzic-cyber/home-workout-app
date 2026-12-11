@@ -603,13 +603,14 @@
   // ---------------------------------------------------------------- screens
   var SCREENS = {};
 
-  // Platform navigation: training, library, the sport tracker (centre), progress and "me".
+  // Platform navigation: today, nutrition, workout (centre), progress and "me".
   // Modules (window.FS_MODULES) plug their screens and home/progress panels in through window.App.
   function navBar() {
     var I = {
       today: '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
       gym: '<path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/>',
       start: '<path d="M12 6v12M6 12h12"/>',
+      food: '<path d="M12 8c-2.6-2.2-7-1.2-7 3.6 0 4 3 8.4 5.4 8.4 1 0 1.1-.6 1.6-.6s.6.6 1.6.6c2.4 0 5.4-4.400 5.4-8.400C19 6.800 14.600 5.800 12 8z"/><path d="M12 8c0-2 1-3.400 3-4"/>',
       progress: '<path d="M4 19h16M6 15l4-4 3 3 5-6"/>',
       me: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>'
     };
@@ -617,8 +618,10 @@
     function b(go, ico, label) {
       return '<button class="btn sm ghost focusable' + (cur === go ? ' here' : '') + '" data-go="' + go + '"><i><svg viewBox="0 0 24 24">' + I[ico] + '</svg></i><span>' + label + '</span></button>';
     }
-    return '<nav class="main-nav">' + b('home', 'today', 'Today') + b('train', 'gym', 'Gym') +
-      '<button class="btn sm focusable start-tab" data-sheet="start" aria-label="Start"><i><svg viewBox="0 0 24 24">' + I.start + '</svg></i><span>Start</span></button>' +
+    // Today · Nutrition · Workout (centre: Gym, Trail, Rush 25) · Progress · Me. Health lives under Today.
+    var wk = ['train', 'rush'].indexOf(cur) >= 0;
+    return '<nav class="main-nav">' + b('home', 'today', 'Today') + b('nutrition', 'food', 'Nutrition') +
+      '<button class="btn sm focusable start-tab' + (wk ? ' here' : '') + '" data-sheet="start" aria-label="Workout"><i><svg viewBox="0 0 24 24">' + I.gym + '</svg></i><span>Workout</span></button>' +
       b('history', 'progress', 'Progress') + b('settings', 'me', 'Me') + '</nav>';
   }
   function hookHtml(where) {
@@ -2185,6 +2188,37 @@
     ui: { navBar: navBar, avatar: avatar, brandMark: brandMark, homeProducts: homeProducts, goalLine: goalLine, weeksStreak: weeksStreak, photo: photo, sessionPhoto: sessionPhoto, DAYN: DAYN, GOAL_BY: GOAL_BY }
   };
   (window.FS_MODULES || []).forEach(function (m) { try { m(App); } catch (e) { console.error(e); } });
+
+  // ---------------------------------------------------------------- Rush 25: 25-minute high-intensity workouts, no equipment
+  SCREENS.rush = function () {
+    var next = Program.nextRushKey(state), sess = Program.build(state, next);
+    var cards = Program.RUSH_KEYS.map(function (k, n) {
+      var rs = Program.SESSIONS[k], built = Program.build(state, k), cp = sessionPhoto(rs);
+      return '<div class="session-card focusable' + (cp ? ' photo-card' : '') + (k === next ? ' next' : '') + '" tabindex="0" data-go="overview" data-p=\'{"key":"' + k + '"}\'' + cardBg(cp) + '>' +
+        '<div class="tag" style="color:' + rs.color + '">' + (k === next ? 'UP NEXT' : 'RUSH ' + (n + 1)) + '</div><h3>' + esc(built.name) + '</h3><p>' + esc(built.short) + '</p></div>';
+    }).join('');
+    var done = state.log.filter(function (l) { return Program.RUSH_KEYS.indexOf(l.session) >= 0; }).length;
+    root.innerHTML = '<div class="screen">' +
+      '<div class="topbar">' + brandMark() + '<span class="chip on">⚡ Rush 25</span><div class="spacer"></div>' + navBar() +
+      '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + avatar(state) + '<span class="who-name" translate="no">' + esc(state.name) + '</span></button></div>' +
+      '<div class="hero"><div class="hero-card"><div class="eyebrow">Rush 25 · up next</div><h1>' + esc(sess.name) + '</h1>' +
+      '<div class="meta"><div><b>25 min</b>duration</div><div><b>0</b>equipment</div><div><b>' + done + '</b>Rush workouts done</div></div>' +
+      '<div class="hint">25 minutes, all-out: 3 cycles of 4 moves – 30 s on, two rounds each – then a 60 s max-out and a short stretch. Work hard, rest only when the clock says so.</div>' +
+      '<div class="actions"><button class="btn primary focusable" data-autofocus data-go="player" data-p=\'{"key":"' + next + '"}\'>▶ Start Rush</button>' +
+      '<button class="btn focusable" data-go="preview" data-p=\'{"key":"' + next + '"}\'>📺 Preview</button>' +
+      '<button class="btn ghost focusable" data-go="overview" data-p=\'{"key":"' + next + '"}\'>Details</button></div></div></div>' +
+      '<div class="section-title"><h2>Your Rush workouts</h2><span>6 workouts in rotation · no equipment, any room</span></div>' +
+      '<div class="row">' + cards + '</div></div>';
+  };
+
+  // ---------------------------------------------------------------- Nutrition (content comes later)
+  SCREENS.nutrition = function () {
+    root.innerHTML = '<div class="screen">' +
+      '<div class="topbar">' + brandMark() + '<span class="chip on">Nutrition</span><div class="spacer"></div>' + navBar() +
+      '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + avatar(state) + '<span class="who-name" translate="no">' + esc(state.name) + '</span></button></div>' +
+      '<div class="empty-state"><div class="es-ico">🥗</div><h2>Nutrition</h2><p>Coming soon</p></div></div>';
+  };
+
   if (!SCREENS.home) SCREENS.home = SCREENS.train;
   (function boot() {
     // Fast login: this device remembers who trained last – straight in (or straight to their PIN)

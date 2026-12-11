@@ -204,6 +204,43 @@
     ]
   };
   var KB_KEYS = ['KB1', 'KB2', 'KB3', 'KB4', 'KB5', 'KB6'];
+
+  // ---------------------------------------------------------------- Rush 25: 25-minute high-intensity, no equipment
+  // Reverse-engineered from the format of 25-minute interval programs (Focus T25): short warm-up, then "cycles" of a few
+  // moves done back to back at max effort in two rounds, a last all-out move and a short stretch; six workouts rotate
+  // (cardio, legs, upper, core, total body, max). Original move selection and timing; only the library's own exercises.
+  function rushCycle(n, moves) {   // 4 moves x 30 s, 2 rounds (15 s to switch, 25 s after each round)
+    return { title: 'Cycle ' + n, items: moves.map(function (id, k) { return T(id, 2, 30, k === moves.length - 1 ? 25 : 0); }) };
+  }
+  function rushSession(name, short, warm, cycles, last, stretch) {
+    return {
+      name: name, short: short, color: '#ff7a45', rush: true,
+      blocks: [
+        { title: 'Warm-up', items: warm.map(function (id, k) { return T(id, 1, 30, k === warm.length - 1 ? 10 : 0); }) },
+        rushCycle(1, cycles[0]), rushCycle(2, cycles[1]), rushCycle(3, cycles[2]),
+        { title: 'Max out', items: [T(last, 1, 60, 10)] },
+        { title: 'Stretch', items: stretch.map(function (id) { return T(id, 1, 40, 10); }) }
+      ]
+    };
+  }
+  var STRETCH = ['hip_flexor', 'hamstring_floor'];
+  SESSIONS.RUSH1 = rushSession('Rush Cardio', '25 min · all-out intervals, heart rate up', ['high_knees', 'jumping_jack', 'butt_kicks', 'bw_squat'],
+    [['burpee', 'jumping_jack', 'mountain_climber', 'tuck_jump'], ['squat_thrust', 'butt_kicks', 'jump_squat', 'high_knees'], ['tuck_jump', 'jumping_jack', 'burpee', 'mountain_climber']], 'burpee', STRETCH);
+  SESSIONS.RUSH2 = rushSession('Rush Legs', '25 min · squats, lunges and jumps', ['jumping_jack', 'bw_squat', 'glute_bridge', 'bw_lunge'],
+    [['bw_squat', 'lunge_jump', 'jump_squat', 'glute_bridge'], ['tuck_jump', 'wall_sit', 'bw_lunge', 'butt_kicks'], ['lunge_jump', 'jump_squat', 'bw_squat', 'high_knees']], 'lunge_jump', STRETCH);
+  SESSIONS.RUSH3 = rushSession('Rush Upper', '25 min · push-ups, pikes and planks', ['jumping_jack', 'mountain_climber', 'knee_pushup', 'superman'],
+    [['pushup', 'shoulder_taps', 'pike_pushup', 'plank'], ['squat_thrust', 'knee_pushup', 'superman', 'pushup'], ['pike_pushup', 'mountain_climber', 'prone_y_raise', 'shoulder_taps']], 'pushup', STRETCH);
+  SESSIONS.RUSH4 = rushSession('Rush Core', '25 min · abs, back and planks', ['jumping_jack', 'bird_dog', 'dead_bug', 'glute_bridge'],
+    [['plank', 'mountain_climber', 'flutter_kicks', 'superman'], ['shoulder_taps', 'dead_bug', 'hollow_hold', 'flutter_kicks'], ['hollow_hold', 'mountain_climber', 'bird_dog', 'plank']], 'mountain_climber', ['hamstring_floor', 'hip_flexor']);
+  SESSIONS.RUSH5 = rushSession('Rush Total Body', '25 min · legs, push, core and cardio mixed', ['high_knees', 'jumping_jack', 'bw_squat', 'knee_pushup'],
+    [['lunge_jump', 'pushup', 'mountain_climber', 'butt_kicks'], ['squat_thrust', 'bw_squat', 'shoulder_taps', 'tuck_jump'], ['pushup', 'jump_squat', 'flutter_kicks', 'burpee']], 'burpee', STRETCH);
+  SESSIONS.RUSH6 = rushSession('Rush Max', '25 min · the hardest one – every move all-out', ['jumping_jack', 'jump_squat', 'mountain_climber', 'butt_kicks'],
+    [['burpee', 'tuck_jump', 'pushup', 'mountain_climber'], ['lunge_jump', 'burpee', 'squat_thrust', 'hollow_hold'], ['tuck_jump', 'burpee', 'shoulder_taps', 'jump_squat']], 'burpee', STRETCH);
+  var RUSH_KEYS = ['RUSH1', 'RUSH2', 'RUSH3', 'RUSH4', 'RUSH5', 'RUSH6'];
+  function nextRushKey(state) {
+    var done = state.log.filter(function (l) { return RUSH_KEYS.indexOf(l.session) >= 0; });
+    return done.length ? RUSH_KEYS[(RUSH_KEYS.indexOf(done[done.length - 1].session) + 1) % RUSH_KEYS.length] : RUSH_KEYS[0];
+  }
   // kettlebell as the main program: same weekly count, kettlebell rotation (EMOM day only from 6×/week)
   // gym + kettlebell mix: alternate, gym first (the gym days keep the upper/lower or full-body balance)
   var MIX_ORDER = { 1: ['F1'], 2: ['F1', 'KB1'], 3: ['F1', 'KB1', 'F2'], 4: ['L1', 'KB1', 'U1', 'KB2'], 5: ['L1', 'KB1', 'U1', 'KB3', 'F1'],
@@ -331,14 +368,14 @@
   // Joint-friendly swaps: exercises that load a sore joint give way to a gentler option from the same pattern
   var LIMITS = {
     knee: ['box_jump', 'burpee_bj', 'db_bulgarian', 'kb_lunge', 'sandbag_lunge', 'bw_lunge', 'jump_rope', 'high_knees', 'treadmill_run', 'bb_squat', 'wall_ball', 'db_thruster', 'mountain_climber',
-      'jump_squat', 'burpee', 'wall_sit'],
+      'jump_squat', 'burpee', 'wall_sit', 'tuck_jump', 'lunge_jump'],
     back: ['bb_deadlift', 'bb_squat', 'kb_swing', 'kb_swing1', 'kb_clean', 'kb_snatch', 'back_ext', 'situp', 'hang_leg_raise', 'burpee_bj', 'sled_pull', 'k_sled_pull',
-      'abwheel_rollout', 'susp_fallout', 'ball_slam', 'ball_rot_slam', 'landmine_row', 'superman', 'burpee', 'hollow_hold'],
+      'abwheel_rollout', 'susp_fallout', 'ball_slam', 'ball_rot_slam', 'landmine_row', 'superman', 'burpee', 'hollow_hold', 'tuck_jump', 'flutter_kicks'],
     // landmine_press is deliberately NOT here: its arc is the shoulder-friendly vertical press
     shoulder: ['db_shoulder_press', 'kb_press', 'kb_snatch', 'kb_tgu', 'kb_halo', 'bb_bench', 'pullup', 'dead_hang', 'hang_leg_raise', 'hang_knee_raise', 'wall_ball', 'db_thruster', 'pushup', 'skierg', 'k_ski',
-      'dips', 'susp_fallout', 'ball_slam', 'pike_pushup', 'burpee'],
+      'dips', 'susp_fallout', 'ball_slam', 'pike_pushup', 'burpee', 'shoulder_taps', 'squat_thrust'],
     // knee_pushup is deliberately NOT under shoulder: it is the gentler push-up
-    wrist: ['pushup', 'plank', 'kb_tgu', 'mountain_climber', 'burpee_bj', 'bb_bench', 'dips', 'lsit', 'abwheel_rollout', 'knee_pushup', 'pike_pushup', 'burpee']
+    wrist: ['pushup', 'plank', 'kb_tgu', 'mountain_climber', 'burpee_bj', 'bb_bench', 'dips', 'lsit', 'abwheel_rollout', 'knee_pushup', 'pike_pushup', 'burpee', 'shoulder_taps', 'squat_thrust']
   };
   function avoided(state) {
     var out = {};
@@ -347,7 +384,7 @@
   }
 
   // Swap every exercise the profile cannot do for the best owned alternative (same movement pattern).
-  function adapt(src, own, upgrade, avoid) {
+  function adapt(src, own, upgrade, avoid, repeat) {   // repeat: interval formats (Rush) use the same move in several cycles
     avoid = avoid || {};
     var used = {}, missing = [];
     var blocks = src.blocks.map(function (b) {
@@ -361,11 +398,11 @@
             list.filter(function (x) { return Exercises.available(x, own); })[0] || null;
           if (!pick && Exercises.available(id, own)) pick = id;
         } else {
-          pick = Exercises.substitute(id, own, Object.keys(used).filter(function (x) { return x !== id; }));
+          pick = Exercises.substitute(id, own, repeat ? [] : Object.keys(used).filter(function (x) { return x !== id; }));
           // an earlier swap already put this exercise in the session: take the next one from the pattern, never a duplicate
-          if (pick && used[pick]) pick = (Exercises.PATTERNS[Exercises.PATTERN_OF[id]] || []).filter(function (x) { return !used[x] && Exercises.available(x, own); })[0] || null;
+          if (pick && used[pick] && !repeat) pick = (Exercises.PATTERNS[Exercises.PATTERN_OF[id]] || []).filter(function (x) { return !used[x] && Exercises.available(x, own); })[0] || null;
           if (pick && avoid[pick]) {
-            var safe = (Exercises.PATTERNS[Exercises.PATTERN_OF[id]] || []).filter(function (x) { return !avoid[x] && !used[x] && Exercises.available(x, own); })[0];
+            var safe = (Exercises.PATTERNS[Exercises.PATTERN_OF[id]] || []).filter(function (x) { return !avoid[x] && (repeat || !used[x]) && Exercises.available(x, own) && (!repeat || Exercises.BY_ID[x].equip.every(function (k) { return k === 'floor'; })); })[0];
             if (safe) pick = safe;
           }
         }
@@ -437,7 +474,7 @@
     if (!src) { key = nextSessionKey(state); src = SESSIONS[key]; }
     var week = blockWeek(state);
     var lvl = state.settings.level;
-    var ad = adapt(src, owned(state), src.race || /^HX/.test(key) || (src.opts && src.opts.type === 'hyrox'), avoided(state));
+    var ad = adapt(src, owned(state), src.race || /^HX/.test(key) || (src.opts && src.opts.type === 'hyrox'), avoided(state), !!src.rush);
     var goal = state.settings.goal || 'general';
     var conditioning = goal === 'fatloss' || goal === 'endurance' || goal === 'hyrox';
     var inBlocks = ad.blocks.slice(), fb = focusBlock(state, src, inBlocks, key);
@@ -460,7 +497,7 @@
             if (week === 4) o.cardio.rounds = Math.max(3, Math.ceil(o.cardio.rounds * 0.6));
           }
           // the profile's goal shapes the prescription (race simulations stay at race standard)
-          if (!src.race) {
+          if (!src.race && !src.rush) {
             var main = /Glavni|Main|Superset A|Moč|Strength/.test(b.title);
             if (o.reps && !o.fixed && goal === 'strength' && main && Exercises.COMPOUND.indexOf(o.id) >= 0) {
               o.reps = [Math.max(3, o.reps[0] - 3), Math.max(5, o.reps[1] - 3)];
@@ -487,7 +524,7 @@
     });
     // preferred session length: trim accessory sets first, then main-lift sets, never warm-up or cooldown
     var cap = state.settings.sessionMin, trimmed = false;
-    if (cap && !src.race) {
+    if (cap && !src.race && !src.rush) {   // Rush is always 25 min
       for (var guard = 0; guard < 40 && estimateMin({ blocks: blocks }) > cap + 3; guard++) {
         var best = null;
         [/^(?!.*(Main|Glavni|Warm|Ogrev|Cool|Ohlaj|Stretch|Raztez))/, /Main|Glavni|Strength|Moč/].some(function (re, pass) {
@@ -508,7 +545,7 @@
       name = name.replace(/ & Cables\b/, '');
       short = (short || '').replace(/^Cables, (\w)/, function (m, c) { return c.toUpperCase(); });
     }
-    return { key: key, name: name, short: short, color: src.color, custom: !!src.custom, race: !!src.race, missing: ad.missing, week: week, weekInfo: WEEK_INFO[week], blocks: blocks, goal: goal, trimmed: trimmed ? cap : 0 };
+    return { key: key, name: name, short: short, color: src.color, custom: !!src.custom, race: !!src.race, rush: !!src.rush, missing: ad.missing, week: week, weekInfo: WEEK_INFO[week], blocks: blocks, goal: goal, trimmed: trimmed ? cap : 0 };
   }
 
   // Flatten to an ordered list of steps (supersets interleaved by round)
@@ -560,7 +597,7 @@
   function estimateMin(session) {
     var sec = 0;
     steps(session).forEach(function (st) {
-      if (st.kind === 'time') sec += st.sec + st.rest + (st.easy || st.hard ? 0 : 8);
+      if (st.kind === 'time') sec += st.sec + st.rest + (st.easy || st.hard || session.rush ? 0 : 8);
       else if (st.kind === 'dist') sec += st.dist * (Exercises.BY_ID[st.id].secPerM || 0.27) + st.rest + 10;
       else sec += (st.item.reps[1] * (Exercises.BY_ID[st.id].secPerRep || 4) * (st.perSide ? 2 : 1)) + st.rest + 10;
     });
@@ -843,7 +880,7 @@
 
   global.Program = {
     SESSIONS: SESSIONS, PLANS: PLANS, plan: plan_, counts: counts, WEEK_INFO: WEEK_INFO,
-    HX_KEYS: ['HX1', 'HX2', 'HX3'], KB_KEYS: KB_KEYS,
+    HX_KEYS: ['HX1', 'HX2', 'HX3'], KB_KEYS: KB_KEYS, RUSH_KEYS: RUSH_KEYS, nextRushKey: nextRushKey,
     MACHINES: MACHINES, cardioMachines: cardioMachines, owned: owned,
     get: get, build: build, steps: steps, generate: generate, alternatives: alternatives,
     replaceItem: replaceItem, removeItem: removeItem, addItem: addItem, bonusFor: bonusFor, isCool: isCool, single: single, nextSessionKey: nextSessionKey, blockWeek: blockWeek,

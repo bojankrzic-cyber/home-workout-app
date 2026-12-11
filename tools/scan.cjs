@@ -35,7 +35,7 @@ const path = require('path'), os = require('os'), fs = require('fs');
   await page.click('[data-sheet="start"]'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => { const l = document.querySelector('.sheet .scan-line'), w = document.querySelector('.sheet .sh-worlds'); return l && w && (l.compareDocumentPosition(w) & 4); }), '＋ menu: Scan a product on top');
   await page.screenshot({ path: out + '/s0-plus.png' });
-  await page.click('.sheet [data-sheet="health"]'); await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('.sheet-wrap').remove()); await page.click('.t-health'); await page.waitForTimeout(300);
   ok(!(await page.$('.sheet [data-sgo="scan"]')), 'Health sheet no longer carries the scanner');
   await page.evaluate(() => document.querySelector('.sheet-wrap').remove());
   await page.click('.scan-hero [data-go="scan"]'); await page.waitForTimeout(400);

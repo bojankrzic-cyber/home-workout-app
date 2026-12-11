@@ -1740,6 +1740,112 @@
       }
     },
 
+    // ------------------------------------------------------------ RUSH 25 moves (high-intensity, no equipment)
+    {
+      id: 'jumping_jack', name: 'Jumping jacks', equip: ['floor'], type: 'cardio', unit: 's',
+      muscles: 'Full body, calves, shoulders', tempo: 'Fast',
+      cues: ['Hop the feet apart while the arms sweep overhead', 'Hop back together with the arms down', 'Land softly on the balls of the feet, find a steady rhythm'],
+      mistakes: ['Landing flat-footed and stiff', 'Arms only halfway up'],
+      anim: {
+        focus: ['thigh', 'upper'], period: 0.8, label: 'Out and overhead, in and down',
+        fn: function (u) {
+          var s = 0.5 - 0.5 * Math.cos(u * Math.PI * 2), hop = 6 * Math.abs(Math.sin(u * Math.PI * 2));
+          return { r: [0, -(87 * Math.cos(20 * s * RD) + 6) - hop], t: 179, hd: -3, aN: [172 * s, 172 * s], aF: [172 * s, 172 * s], lN: [20 * s, 20 * s, 20 * s + 70], lF: [-20 * s, -20 * s, -20 * s + 70] };
+        }
+      }
+    },
+    {
+      id: 'butt_kicks', name: 'Butt kicks', equip: ['floor'], type: 'cardio', unit: 's',
+      muscles: 'Hamstrings, calves, cardio', tempo: 'Fast',
+      cues: ['Heels flick up to the glutes', 'Stay tall, knees pointing down', 'Pump the arms like a jog'],
+      mistakes: ['Leaning forward', 'Kicking from the knee only – drive the heel up'],
+      anim: {
+        focus: ['shin', 'thigh'], period: 0.6, label: 'Heel to glute',
+        fn: function (u) {
+          var a = Math.sin(u * Math.PI * 2), s1 = Math.max(0, a), s2 = Math.max(0, -a);
+          return {
+            r: [0, -93 + 2 * Math.abs(a)], t: 178, hd: -4,
+            lN: [-8 * s1, -150 * s1, -80 * s1], lF: [-8 * s2, -150 * s2, -80 * s2],
+            aN: [40 * (s1 - s2), 40 * (s1 - s2) + 90], aF: [40 * (s2 - s1), 40 * (s2 - s1) + 90]
+          };
+        }
+      }
+    },
+    {
+      id: 'tuck_jump', name: 'Tuck jump', equip: ['floor'], type: 'cardio', unit: 's', secPerRep: 3,
+      muscles: 'Quads, glutes, core, calves', tempo: 'Explosive',
+      cues: ['Quarter squat, arms back', 'Jump as high as you can and pull the knees up toward the chest', 'Land softly on the balls of the feet and go again'],
+      mistakes: ['Landing with stiff, locked knees', 'Knees collapsing inward on the landing'],
+      anim: {
+        focus: ['thigh', 'torso'],
+        frames: [
+          { d: 0.3, l: 'Quarter squat', p: stand({ t: 150, lN: [80, -30, 90], aN: [-40, -30], hd: 8 }) },
+          { d: 0.28, l: 'Explode up', p: m(stand({ t: 178, lN: [4, 0, 28], lF: [-2, -6, 24], aN: [168, 172], hd: -4 }), { pin: ['fN', 2, -40] }) },
+          { d: 0.25, l: 'Knees to chest', p: { r: [0, -84], t: 168, hd: -4, lN: [112, -5, 40], lF: [106, -10, 40], aN: [62, 76] } },
+          { d: 0.4, l: 'Soft landing', p: stand({ t: 156, lN: [60, -22, 90], aN: [50, 60], hd: 6 }) }
+        ]
+      }
+    },
+    {
+      id: 'lunge_jump', name: 'Jumping lunges', equip: ['floor'], type: 'strength', unit: 'bw', load: 0, inc: 0, secPerRep: 3, repsPerCycle: 2,
+      muscles: 'Quads, glutes, calves', tempo: 'Explosive',
+      cues: ['Drop into a lunge with the torso tall', 'Jump and switch legs in the air', 'Land softly in the lunge on the other side, knee over the ankle'],
+      mistakes: ['Front knee collapsing inward', 'Landing with a stiff front leg'],
+      anim: {
+        focus: ['thigh', 'glute'],
+        frames: [
+          { d: 0.4, l: 'Lunge', p: lungeP([-6, -50], [36, -6], [-44, -10]) },
+          { d: 0.3, l: 'Jump and switch', p: { r: [0, -112], t: 178, hd: -4, aN: [50, 100], lN: [14, -26, 40], lF: [-14, -50, 10] } },
+          { d: 0.4, l: 'Lunge', p: lungeP([-6, -50], [-44, -10], [36, -6]) },
+          { d: 0.3, l: 'Jump and switch', p: { r: [0, -112], t: 178, hd: -4, aN: [50, 100], lN: [-14, -50, 10], lF: [14, -26, 40] } }
+        ]
+      }
+    },
+    {
+      id: 'shoulder_taps', name: 'Plank shoulder taps', equip: ['floor'], type: 'core', unit: 's',
+      muscles: 'Core, shoulders', tempo: 'Controlled',
+      cues: ['High plank, feet a little wider than hip width', 'Tap the opposite shoulder, hips stay still', 'Squeeze the glutes and abs the whole time'],
+      mistakes: ['Hips rocking side to side', 'Hips piked up'],
+      anim: {
+        focus: ['torso'], period: 1.2, label: 'Tap, hips still',
+        fn: function (u) {
+          var a = Math.sin(u * Math.PI * 2), sN = Math.max(0, a), sF = Math.max(0, -a);
+          return {
+            pin: sN > 0 ? ['hF', 40, -5] : ['hN', 40, -5], t: 108, hd: -8,
+            aN: [60 * sN, 170 * sN], aF: [60 * sF, 170 * sF], lN: [-62, -62, 15], lF: [-62, -62, 15]
+          };
+        }
+      }
+    },
+    {
+      id: 'flutter_kicks', name: 'Flutter kicks', equip: ['floor'], type: 'core', unit: 's',
+      muscles: 'Lower abs, hip flexors', tempo: 'Fast, small',
+      cues: ['Lie on your back, lower back pressed into the floor', 'Legs low and long, small fast kicks up and down', 'Hands under the hips if the back lifts'],
+      mistakes: ['Lower back arching off the floor', 'Kicks too big and slow'],
+      anim: {
+        focus: ['torso', 'thigh'], period: 0.5, label: 'Low, small, fast',
+        fn: function (u) {
+          var a = Math.sin(u * Math.PI * 2);
+          return { r: [0, -13], t: -100, hd: -16, aN: [88, 88], aF: [88, 88], lN: [96 + 10 * a, 96 + 10 * a, 108], lF: [96 - 10 * a, 96 - 10 * a, 108] };
+        }
+      }
+    },
+    {
+      id: 'squat_thrust', name: 'Squat thrusts', equip: ['floor'], type: 'cardio', unit: 's', secPerRep: 3,
+      muscles: 'Full body, heart', tempo: 'Fast',
+      cues: ['Squat and place the hands on the floor', 'Jump both feet back into a plank', 'Jump the feet back in and stand up – repeat quickly'],
+      mistakes: ['Hips sagging in the plank', 'Rounding the back when the feet come in'],
+      anim: {
+        focus: ['thigh', 'torso'],
+        frames: [
+          { d: 0.25, l: 'Squat down', p: { pin: ['fN', 0, -6], t: 125, hd: 15, lN: [95, -35], ik: { hN: [34, -5], hF: [31, -5] } } },
+          { d: 0.3, l: 'Feet back', p: { pin: ['fN', -78, -6], t: 112, hd: -5, lN: [-68, -68, 15], ik: { hN: [34, -5], hF: [31, -5] } } },
+          { d: 0.3, l: 'Feet in', p: { pin: ['fN', 0, -6], t: 125, hd: 15, lN: [95, -35], ik: { hN: [34, -5], hF: [31, -5] } } },
+          { d: 0.3, l: 'Stand', p: stand({ t: 160, lN: [40, -10, 80], aN: [40, 50], hd: 4 }) }
+        ]
+      }
+    },
+
     // ------------------------------------------------------------ BODYWEIGHT ONLY (no equipment at all)
     {
       id: 'knee_pushup', name: 'Knee push-up', equip: ['floor'], type: 'strength', unit: 'bw', load: 0, inc: 0, secPerRep: 3,
@@ -2182,7 +2288,9 @@
     landmine_press: ['rame', 'prsa', 'roke'], landmine_row: ['hrbet', 'roke'], airbike_sprint: ['kardio', 'noge', 'roke'], airbike_z2: ['kardio', 'noge'],
     knee_pushup: ['prsa', 'roke', 'trup'], pike_pushup: ['rame', 'roke'], superman: ['hrbet', 'zadnjica'], prone_y_raise: ['hrbet', 'rame'],
     side_plank: ['trup'], wall_sit: ['noge', 'zadnjica'], jump_squat: ['noge', 'zadnjica', 'kardio'], burpee: ['kardio', 'prsa', 'noge'],
-    hollow_hold: ['trup'], sl_glute_bridge: ['zadnjica', 'noge'], hamstring_floor: ['mobilnost', 'noge']
+    hollow_hold: ['trup'], sl_glute_bridge: ['zadnjica', 'noge'], hamstring_floor: ['mobilnost', 'noge'],
+    jumping_jack: ['kardio', 'noge', 'rame'], butt_kicks: ['kardio', 'noge'], tuck_jump: ['kardio', 'noge', 'trup'], lunge_jump: ['noge', 'zadnjica', 'kardio'],
+    shoulder_taps: ['trup', 'rame'], flutter_kicks: ['trup'], squat_thrust: ['kardio', 'prsa', 'noge']
   };
   // Multi-joint lifts go first in a generated session
   var COMPOUND = ['bb_squat', 'k_squat', 'k_shoulder_press', 'bb_deadlift', 'bb_bench', 'kb_goblet_squat', 'kb_deadlift', 'db_rdl', 'db_bulgarian', 'db_hip_thrust', 'kb_swing', 'kb_swing1', 'kb_clean', 'kb_snatch', 'kb_tgu', 'kb_rack_squat', 'kb_row', 'db_bench', 'db_incline', 'pullup', 'chinup_neutral', 'wb_decline_pushup',
@@ -2263,7 +2371,8 @@
     landmine_press: 'landmine', landmine_row: 'lmrow', ball_slam: 'slam', ball_rot_slam: 'rotslam', rope_waves: 'ropes',
     roll_tspine: 'foam', roll_quads: 'foamq', airbike_sprint: 'airhiit', airbike_z2: 'airz2',
     knee_pushup: 'pushup', pike_pushup: 'vpush', superman: 'superman', prone_y_raise: 'rear', side_plank: 'corerot', wall_sit: 'squat',
-    jump_squat: 'squat', burpee: 'burpee', hollow_hold: 'coreflex', sl_glute_bridge: 'bridge', hamstring_floor: 'stretch'
+    jump_squat: 'squat', burpee: 'burpee', hollow_hold: 'coreflex', sl_glute_bridge: 'bridge', hamstring_floor: 'stretch',
+    jumping_jack: 'intervals', butt_kicks: 'intervals', tuck_jump: 'squat', lunge_jump: 'lunge', shoulder_taps: 'plank', flutter_kicks: 'coreflex', squat_thrust: 'burpee'
   };
 
   // Working muscles per exercise: [primary, secondary]. Drives the glowing muscles on the figure,
@@ -2312,7 +2421,10 @@
     superman: [['lowback', 'glutes'], ['hams', 'traps', 'delts']], prone_y_raise: [['traps', 'delts'], ['lowback']],
     side_plank: [['obliques'], ['abs', 'glutes', 'delts']], wall_sit: [['quads'], ['glutes', 'calves']], jump_squat: [['quads', 'glutes'], ['calves', 'hams']],
     burpee: [['quads', 'chest'], ['glutes', 'triceps', 'abs', 'delts']], hollow_hold: [['abs'], ['hipflex', 'obliques']],
-    sl_glute_bridge: [['glutes'], ['hams', 'abs']], hamstring_floor: [['hams'], ['calves', 'lowback']]
+    sl_glute_bridge: [['glutes'], ['hams', 'abs']], hamstring_floor: [['hams'], ['calves', 'lowback']],
+    jumping_jack: [['calves', 'delts'], ['quads', 'glutes']], butt_kicks: [['hams', 'calves'], ['quads']], tuck_jump: [['quads', 'glutes', 'abs'], ['calves', 'hipflex']],
+    lunge_jump: [['quads', 'glutes'], ['calves', 'hams']], shoulder_taps: [['abs', 'delts'], ['obliques', 'glutes']], flutter_kicks: [['abs', 'hipflex'], ['quads']],
+    squat_thrust: [['quads', 'chest'], ['glutes', 'triceps', 'abs', 'delts']]
   };
   // which joint checkpoints teach the movement best
   function guidesFor(e, mus) {

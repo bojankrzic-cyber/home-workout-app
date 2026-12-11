@@ -46,7 +46,7 @@ const path = require('path');
 
   // Start menu: worlds
   await page.click('.main-nav [data-sheet="start"]'); await page.waitForTimeout(300);
-  ok((await page.$$('.sh-world')).length === 3, 'Start menu shows Trail, Gym, Health');
+  ok((await page.$$('.sh-world')).length === 3, 'Workout menu shows Gym, Trail, Rush 25');
   await page.screenshot({ path: out + '/t4-start.png' });
   await page.click('.sh-world.w-trail'); await page.waitForTimeout(250);
   ok((await page.$$('.sh-opt')).length === 12, 'Trail lists all GPS sports');
@@ -54,12 +54,12 @@ const path = require('path');
   await page.click('.sh-back'); await page.click('.sh-world.w-gym'); await page.waitForTimeout(250);
   ok(/Today’s workout/.test(await page.textContent('.sheet')), 'Gym offers today’s workout');
   await page.screenshot({ path: out + '/t6-gym.png' });
-  await page.click('.sh-back'); await page.click('.sh-world.w-health'); await page.waitForTimeout(250);
+  await page.evaluate(() => document.querySelector('.sheet-wrap').remove()); await page.click('.t-health'); await page.waitForTimeout(250);   // Health lives under Today
   await page.screenshot({ path: out + '/t7-health.png' });
   await page.click('[data-take-all]'); await page.waitForTimeout(300);
   ok((await page.$$('.t-item.k-supp.done')).length === 3, 'take-all marks every supplement');
   // weight via sheet
-  await page.click('.main-nav [data-sheet="start"]'); await page.waitForTimeout(300); await page.click('.sh-world.w-health'); await page.waitForTimeout(300); await page.click('.sheet [data-sheet="weight"]'); await page.waitForTimeout(300);
+  await page.click('.t-health'); await page.waitForTimeout(300); await page.click('.sheet [data-sheet="weight"]'); await page.waitForTimeout(300);
   await page.fill('#shW', '82,4'); await page.click('#shWSave'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => Store.active().settings.weight === 82.4), 'weight logged from the sheet');
   ok((await page.$$('.t-item.k-weight.done')).length === 1, 'weigh-in ticked on Today');
