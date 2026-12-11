@@ -32,7 +32,7 @@ const path = require('path');
 
   // health under Today
   await page.click('.main-nav [data-go="home"]'); await page.waitForTimeout(300);
-  ok(!(await page.$('.t-health')) && await page.$('.hm-nr'), 'Today is lean: Nourish card instead of the Health button');
+  ok(!(await page.$('.t-health')) && await page.$('.hm-nr, .hm-card[data-go="nutrition"]'), 'Today is lean: Nourish card instead of the Health button');
 
   // sessions: 25 min, new moves present, all moves animated
   const info = await page.evaluate(() => {
