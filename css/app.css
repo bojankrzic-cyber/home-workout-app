@@ -1679,3 +1679,6 @@ button.hm-card { display: flex; align-items: center; gap: .75rem; }
 .ng-sep { flex: none; width: 1px; align-self: stretch; background: var(--line); margin: 0 .2rem; }
 
 .ng-n { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .45rem; border-radius: 50%; background: var(--green, #14884a); color: #fff; font-style: normal; font-size: .72rem; vertical-align: .1em; }
+
+.nr-frow { display: flex; gap: .4rem; align-items: stretch; margin-bottom: .4rem; } .nr-frow .nr-food { margin-bottom: 0; flex: 1; }
+.nr-star { font: inherit; font-size: 1.25rem; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 14px; width: 3rem; cursor: pointer; } .nr-star.on { color: var(--accent); } .nr-star:focus { outline: 3px solid var(--accent); outline-offset: 2px; }

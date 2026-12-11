@@ -152,6 +152,35 @@
     return src.length;
   }
 
+  // ---- My meals (saved meal templates) and favourite foods – settings.myMeals / settings.favFoods
+  var base = function (n) { return String(n).replace(/ ×[\d.]+$/, ''); };
+  function myMeals(s) { return s.settings.myMeals || []; }
+  function saveMeal(s, name, items) {
+    var list = s.settings.myMeals = s.settings.myMeals || [];
+    if (!items.length) return null;
+    var m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), name: String(name || '').trim().slice(0, 40) || items.map(function (e) { return base(e.name); }).slice(0, 3).join(' + ').slice(0, 40),
+      items: items.slice(0, 20).map(function (e) { return { name: e.name, serving: e.serving || '', kcal: e.kcal, p: e.p, c: e.c, f: e.f }; }) };
+    list.unshift(m); if (list.length > 30) list.length = 30; return m;
+  }
+  function delMeal(s, id) { s.settings.myMeals = myMeals(s).filter(function (m) { return m.id !== id; }); }
+  function logMeal(s, ds, meal, id) {
+    var m = myMeals(s).filter(function (x) { return x.id === id; })[0]; if (!m) return 0;
+    m.items.forEach(function (it) { add(s, ds, meal, it, 1); }); return m.items.length;
+  }
+  function favs(s) { return s.settings.favFoods || []; }
+  function isFav(s, name) { return favs(s).some(function (f) { return f.name === base(name); }); }
+  function toggleFav(s, it) {
+    var nm = base(it.name), l = favs(s), i = -1; l.forEach(function (f, k) { if (f.name === nm) i = k; });
+    if (i >= 0) l.splice(i, 1); else l.unshift({ name: nm, serving: it.serving || '', kcal: it.kcal, p: it.p, c: it.c, f: it.f });
+    if (l.length > 40) l.length = 40; s.settings.favFoods = l; return i < 0;
+  }
+  // one meal slot copied from another day (e.g. yesterday's breakfast)
+  function copyMeal(s, from, to, meal) {
+    var src = entries(s, from).filter(function (e) { return e.meal === meal; }), m = food(s); if (!src.length) return 0;
+    m[to] = (m[to] || []).concat(src.map(function (e) { return Object.assign({}, e, { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }); }));
+    return src.length;
+  }
+
   // ---- Open Food Facts (barcode → per-100 g values). Only the barcode leaves the device.
   var OFF = 'https://world.openfoodfacts.org/api/v2/product/';
   function fromOff(j) {
@@ -174,7 +203,7 @@
       .then(function (j) { var v = fromOff(j); if (v) cachePut(code, v); return v; });
   }
 
-  global.Nutrition = { copyDay: copyDay, fromOff: fromOff, scale: scale, lookup: lookup, MEALS: MEALS, FOODS: FOODS, targets: targets, entries: entries, total: total, add: add, remove: remove, addWater: addWater, waterOf: waterOf, recents: recents, search: search, week: week, nudge: nudge, ymd: ymd, age: age };
+  global.Nutrition = { copyMeal: copyMeal, myMeals: myMeals, saveMeal: saveMeal, delMeal: delMeal, logMeal: logMeal, favs: favs, isFav: isFav, toggleFav: toggleFav, copyDay: copyDay, fromOff: fromOff, scale: scale, lookup: lookup, MEALS: MEALS, FOODS: FOODS, targets: targets, entries: entries, total: total, add: add, remove: remove, addWater: addWater, waterOf: waterOf, recents: recents, search: search, week: week, nudge: nudge, ymd: ymd, age: age };
 
   // ------------------------------------------------------------------ UI
   (global.FS_MODULES = global.FS_MODULES || []).push(function (App) {
@@ -197,6 +226,7 @@
     function trainingDay(s, ds0) {
       try { var dt = new Date(ds0 + 'T12:00:00'); return Program.plan(s).days.indexOf(dt.getDay()) >= 0; } catch (e) { return null; }
     }
+    function ymEntries(s, meal) { return N.entries(s, ymd(new Date(Date.now() - 864e5))).filter(function (e) { return e.meal === meal; }).length; }
     App.SCREENS.nutrition = function () {
       var s = st(), set = s.settings, d = ds(), isToday = d === ymd(), tday = trainingDay(s, d), t = N.targets(set, tday), list = N.entries(s, d), tot = N.total(list), water = N.waterOf(s, d);
       var left = t ? t.kcal - tot.kcal : null;
@@ -214,6 +244,8 @@
       var meals = N.MEALS.map(function (m) {
         var items = list.filter(function (e) { return e.meal === m.k; }), mt = N.total(items);
         return '<div class="panel nr-meal"><div class="nr-meal-h"><h3>' + m.ico + ' ' + m.name + '</h3><span>' + (items.length ? mt.kcal + ' kcal · ' + mt.p + ' g protein' : '') + '</span>' +
+          (items.length ? '<button class="btn sm ghost focusable" data-nsave="' + m.k + '" aria-label="Save as my meal" title="Save as my meal">💾</button>' : '') +
+          (!items.length && isToday && ymEntries(s, m.k) ? '<button class="btn sm ghost focusable" data-ncm="' + m.k + '">↺ Yesterday</button>' : '') +
           '<button class="btn sm focusable" data-nadd="' + m.k + '" data-fid="na-' + m.k + '">＋ Add</button></div>' +
           items.map(function (e) { return '<div class="nr-item"><div><b>' + esc(e.name) + '</b><small>' + (e.serving ? esc(e.serving) + ' · ' : '') + e.kcal + ' kcal · ' + e.p + ' g protein</small></div><button class="btn sm ghost focusable" data-ndel="' + e.id + '" aria-label="Remove">✕</button></div>'; }).join('') + '</div>';
       }).join('');
@@ -246,6 +278,10 @@
       $$('[data-nw]').forEach(function (b) { b.onclick = function () { N.addWater(st(), ds(), +b.getAttribute('data-nw')); App.save(); App.refresh(); }; });
       $$('[data-nday]').forEach(function (b) { b.onclick = function () { viewDate = b.getAttribute('data-nday') === ymd() ? null : b.getAttribute('data-nday'); App.refresh(); }; });
       $$('[data-ndel]').forEach(function (b) { b.onclick = function () { N.remove(st(), ds(), b.getAttribute('data-ndel')); App.save(); App.refresh(); }; });
+      $$('[data-nsave]').forEach(function (b) { b.onclick = function () {
+        var meal = b.getAttribute('data-nsave'), m = N.saveMeal(st(), '', N.entries(st(), ds()).filter(function (e) { return e.meal === meal; }));
+        if (m) { App.save(); App.toast('Saved to My meals'); } }; });
+      $$('[data-ncm]').forEach(function (b) { b.onclick = function () { var n = N.copyMeal(st(), ymd(new Date(Date.now() - 864e5)), ymd(), b.getAttribute('data-ncm')); App.save(); App.toast('Copied ' + n + ' items from yesterday'); App.refresh(); }; });
       $$('[data-nadd]').forEach(function (b) { b.onclick = function () { openAdd(b.getAttribute('data-nadd')); }; });
     }
 
@@ -259,16 +295,20 @@
       document.body.appendChild(w);
       var sh = w.querySelector('.sheet'), mealName = N.MEALS.filter(function (m) { return m.k === meal; })[0].name, qty = 1, custom = false;
       function row(x, i, src) {
-        return '<button class="nr-food focusable" data-nf="' + src + ':' + i + '"><span><b>' + esc(x.name) + '</b><small>' + (x.serving ? esc(x.serving) + ' · ' : '') + x.kcal + ' kcal · ' + x.p + ' g protein</small></span><i>＋</i></button>';
+        var fv = N.isFav(st(), x.name);
+        return '<div class="nr-frow"><button class="nr-food focusable" data-nf="' + src + ':' + i + '"><span><b>' + esc(x.name) + '</b><small>' + (x.serving ? esc(x.serving) + ' · ' : '') + x.kcal + ' kcal · ' + x.p + ' g protein</small></span><i>＋</i></button>' +
+          '<button class="nr-star focusable' + (fv ? ' on' : '') + '" data-nstar="' + src + ':' + i + '" aria-label="' + (fv ? 'Remove from favourites' : 'Add to favourites') + '">' + (fv ? '★' : '☆') + '</button></div>';
       }
       var shown = [];
       function render(q) {
-        var rec = q ? [] : N.recents(st(), 6), res = N.search(q); shown = { r: rec, s: res };
+        var fav = q ? [] : N.favs(st()).slice(0, 8), mm = q ? [] : N.myMeals(st()).slice(0, 6), rec = q ? [] : N.recents(st(), 6), res = N.search(q); shown = { r: rec, s: res, f: fav };
         sh.innerHTML = '<div class="sh-grab"></div><h3>' + esc(mealName) + '</h3>' +
           (custom ? '<div class="nr-custom"><input class="field focusable" id="ncName" maxlength="40" placeholder="What did you eat?"><div class="opt-row"><input class="field focusable" id="ncKcal" inputmode="decimal" placeholder="kcal"><input class="field focusable" id="ncP" inputmode="decimal" placeholder="protein g"><input class="field focusable" id="ncC" inputmode="decimal" placeholder="carbs g"><input class="field focusable" id="ncF" inputmode="decimal" placeholder="fat g"></div>' +
             '<div class="actions"><button class="btn primary focusable" id="ncSave">Add</button><button class="btn ghost focusable" id="ncBack">Back</button></div></div>' :
             '<input class="field focusable" id="nq" placeholder="Search foods…" value="' + esc(q || '') + '" autocomplete="off">' +
             '<div class="opt-row nr-qty">' + [0.5, 1, 1.5, 2].map(function (v) { return '<button class="chip focusable' + (qty === v ? ' on' : '') + '" data-nq="' + v + '">' + (v === 0.5 ? '½' : v) + ' ×</button>'; }).join('') + '<button class="chip focusable" id="ncScan">📷 Scan barcode</button><button class="chip focusable" id="ncOpen">✎ Custom</button></div>' +
+            (mm.length ? '<div class="section-title"><h2>My meals</h2></div>' + mm.map(function (x) { var t0 = N.total(x.items); return '<div class="nr-frow"><button class="nr-food focusable" data-nmeal="' + x.id + '"><span><b>' + esc(x.name) + '</b><small>' + x.items.length + ' items · ' + t0.kcal + ' kcal · ' + t0.p + ' g protein</small></span><i>＋</i></button><button class="nr-star focusable" data-nmdel="' + x.id + '" aria-label="Delete my meal">✕</button></div>'; }).join('') : '') +
+            (fav.length ? '<div class="section-title"><h2>Favourites</h2></div>' + fav.map(function (x, i) { return row(x, i, 'f'); }).join('') : '') +
             (rec.length ? '<div class="section-title"><h2>Recent</h2></div>' + rec.map(function (x, i) { return row(x, i, 'r'); }).join('') : '') +
             '<div class="section-title"><h2>' + (q ? 'Results' : 'Common foods') + '</h2></div>' + (res.map(function (x, i) { return row(x, i, 's'); }).join('') || '<div class="hint">Nothing found – add it with ✎ Custom.</div>'));
         var qi = sh.querySelector('#nq');
@@ -280,6 +320,9 @@
             N.add(st(), ds(), meal, it, qty); App.save(); closeAdd(); App.toast('Added ' + it.name); App.refresh();
           };
         });
+        $$('[data-nstar]', sh).forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-nstar').split(':'), it = shown[k[0]][+k[1]]; N.toggleFav(st(), it); App.save(); render(qi ? qi.value : ''); }; });
+        $$('[data-nmeal]', sh).forEach(function (b) { b.onclick = function () { var n = N.logMeal(st(), ds(), meal, b.getAttribute('data-nmeal')); App.save(); closeAdd(); App.toast('Added ' + n + ' items'); App.refresh(); }; });
+        $$('[data-nmdel]', sh).forEach(function (b) { b.onclick = function () { N.delMeal(st(), b.getAttribute('data-nmdel')); App.save(); render(qi ? qi.value : ''); }; });
         var sc = sh.querySelector('#ncScan'); if (sc) sc.onclick = function () { closeAdd(); App.go('scan', { food: meal }); };
         var o = sh.querySelector('#ncOpen'); if (o) o.onclick = function () { custom = true; render(''); };
         var bk = sh.querySelector('#ncBack'); if (bk) bk.onclick = function () { custom = false; render(''); };

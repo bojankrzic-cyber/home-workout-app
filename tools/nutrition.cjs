@@ -35,6 +35,15 @@ ok(off && off.name === 'Skyr' && off.brand === 'Acme' && off.servingG === 150 &&
 ok(N.fromOff({ status: 0 }) === null && N.fromOff({ status: 1, product: { product_name: 'x', nutriments: {} } }) === null, 'OFF without energy → null');
 ok(N.fromOff({ status: 1, product: { product_name: 'kJ only', nutriments: { 'energy-kj_100g': 418.4 } } }).per100.kcal === 100, 'kJ converted');
 ok(JSON.stringify(N.scale(off.per100, 200)) === JSON.stringify({ kcal: 126, p: 22, c: 8, f: 0 }), 'scale: ' + JSON.stringify(N.scale(off.per100, 200)));
+// My meals / favourites / copy meal
+const s3 = { settings: { food: {}, water: {} } };
+N.add(s3, '2026-11-01', 'breakfast', N.FOODS[0], 2); N.add(s3, '2026-11-01', 'breakfast', { name: 'Skyr', kcal: 100, p: 17, c: 4, f: 0 }, 1); N.add(s3, '2026-11-01', 'lunch', { name: 'Soup', kcal: 250, p: 12, c: 20, f: 8 }, 1);
+const sm = N.saveMeal(s3, '', N.entries(s3, '2026-11-01').filter(e => e.meal === 'breakfast'));
+ok(sm && sm.items.length === 2 && sm.name.indexOf(' + ') > 0 && N.myMeals(s3).length === 1, 'save meal: ' + JSON.stringify(sm));
+ok(N.logMeal(s3, '2026-11-02', 'snack', sm.id) === 2 && N.entries(s3, '2026-11-02').every(e => e.meal === 'snack'), 'log a saved meal into another slot');
+ok(N.copyMeal(s3, '2026-11-01', '2026-11-03', 'lunch') === 1 && N.entries(s3, '2026-11-03')[0].name === 'Soup', 'copy one meal slot');
+N.delMeal(s3, sm.id); ok(N.myMeals(s3).length === 0, 'delete saved meal');
+ok(N.toggleFav(s3, { name: 'Skyr ×2', kcal: 100, p: 17, c: 4, f: 0 }) === true && N.isFav(s3, 'Skyr') && N.toggleFav(s3, { name: 'Skyr' }) === false && !N.isFav(s3, 'Skyr'), 'favourite toggles by base name');
 const s2 = { settings: { food: {}, water: {} } }; N.add(s2, '2026-11-01', 'lunch', { name: 'A', kcal: 100, p: 5, c: 1, f: 1 }, 1);
 ok(N.copyDay(s2, '2026-11-01', '2026-11-02') === 1 && N.entries(s2, '2026-11-02')[0].id !== N.entries(s2, '2026-11-01')[0].id, 'copy day gives new ids');
 
@@ -76,6 +85,21 @@ ok(N.copyDay(s2, '2026-11-01', '2026-11-02') === 1 && N.entries(s2, '2026-11-02'
   await page.fill('#nq', 'egg'); await page.waitForTimeout(200);
   await page.click('.nr-food >> nth=0'); await page.waitForTimeout(400);
   ok(/Egg/.test(await page.textContent('.nr-meal')) && !(await page.$('.nr-sheet')), 'food added, sheet closed');
+  // My meals + favourites + copy a single meal
+  await page.click('[data-nsave="breakfast"]'); await page.waitForTimeout(300);
+  ok((await page.evaluate(() => Nutrition.myMeals(App.state()).length)) === 1, 'save breakfast as my meal');
+  await page.click('[data-nadd="dinner"]'); await page.waitForTimeout(300);
+  ok(await page.$('[data-nmeal]'), 'my meals listed in the add sheet');
+  await page.click('[data-nstar] >> nth=0'); await page.waitForTimeout(300);
+  ok(await page.$('.nr-star.on'), 'favourite starred'); 
+  await page.click('[data-nmeal]'); await page.waitForTimeout(400);
+  ok(/Egg/.test(await page.evaluate(() => document.querySelectorAll('.nr-meal')[2].textContent)), 'saved meal logged into dinner');
+  await page.evaluate(() => { const S = App.state(), y = Nutrition.ymd(new Date(Date.now() - 864e5)); Nutrition.add(S, y, 'lunch', { name: 'Yday soup', kcal: 200, p: 9, c: 20, f: 5 }, 1); App.save(); App.refresh(); });
+  await page.waitForTimeout(300);
+  await page.click('[data-ncm="lunch"]'); await page.waitForTimeout(400);
+  ok(/Yday soup/.test(await page.evaluate(() => document.querySelectorAll('.nr-meal')[1].textContent)), 'copy yesterday’s lunch only');
+  await page.evaluate(() => { const S = App.state(), m = S.settings.food, t = Nutrition.ymd(); m[t] = m[t].filter(e => e.meal !== 'dinner' && e.name !== 'Yday soup'); App.save(); App.refresh(); });
+  await page.waitForTimeout(200);
   await page.click('[data-nadd="lunch"]'); await page.click('#ncOpen'); await page.fill('#ncName', 'Dal'); await page.fill('#ncKcal', '320'); await page.fill('#ncP', '14');
   await page.click('#ncSave'); await page.waitForTimeout(400);
   const eaten = await page.evaluate(() => Nutrition.total(Nutrition.entries(App.state(), Nutrition.ymd())));
