@@ -207,6 +207,7 @@
       var dayChip = t ? '<div class="hint nr-day-note">' + (tday ? '🏋️ Training day – a little more energy and water are built in.' : '🛋️ Rest day – slightly lower energy target.') + '</div>' : '';
       var gap = t && isToday ? proteinGap(t, tot) : '';
       var copy = isToday && !list.length && N.entries(s, ymd(new Date(Date.now() - 864e5))).length ? '<button class="btn focusable" data-ncopy="1">↺ Copy yesterday</button>' : '';
+      var rec = window.RecipesUI ? window.RecipesUI.entry(t ? t.p - tot.p : 0) : '';
       var wRow = '<div class="panel nr-water"><div class="nr-bar-h"><span>💧 Water</span><b>' + (water / 1000).toFixed(2).replace(/\.?0+$/, '') + (t ? ' / ' + (t.water / 1000).toFixed(1) : '') + ' L</b></div>' +
         '<div class="nr-track"><i style="width:' + (t ? Math.min(100, Math.round(water / t.water * 100)) : Math.min(100, Math.round(water / 20))) + '%"></i></div>' +
         '<div class="opt-row"><button class="chip focusable" data-nw="-250">− 250 ml</button><button class="chip focusable" data-nw="250">＋ 250 ml</button><button class="chip focusable" data-nw="500">＋ 500 ml</button></div></div>';
@@ -227,7 +228,7 @@
         '<div class="topbar">' + U.brandMark() + '<span class="chip on">Nourish</span><div class="spacer"></div>' + U.navBar() +
         '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + U.avatar(s) + '<span class="who-name" translate="no">' + esc(s.name) + '</span></button></div>' +
         (isToday ? '' : '<div class="hint nr-back">Viewing ' + esc(d) + ' <button class="chip focusable" data-nday="' + ymd() + '">Back to today</button></div>') +
-        setup + hero + dayChip + copy + gap + wRow + meals + wkHtml + nuHtml + sup +
+        setup + hero + dayChip + copy + gap + rec + wRow + meals + wkHtml + nuHtml + sup +
         '<div class="hint">Targets are estimates from your profile, not medical advice. Food supplements are not a substitute for a varied, balanced diet and a healthy lifestyle.</div></div>';
       bind();
     };
