@@ -1,118 +1,147 @@
 [
  {
   "id": "db_fly",
-  "group": "gym"
+  "group": "gym",
+  "name": "Dumbbell chest fly"
  },
  {
   "id": "db_pullover",
-  "group": "gym"
+  "group": "gym",
+  "name": "Dumbbell pullover"
  },
  {
   "id": "db_front_raise",
-  "group": "gym"
+  "group": "gym",
+  "name": "Dumbbell front raise"
  },
  {
   "id": "db_incline_curl",
-  "group": "gym"
+  "group": "gym",
+  "name": "Incline dumbbell curl"
  },
  {
   "id": "db_skullcrusher",
-  "group": "gym"
+  "group": "gym",
+  "name": "Lying dumbbell triceps extension"
  },
  {
   "id": "db_lunge",
-  "group": "gym"
+  "group": "gym",
+  "name": "Dumbbell reverse lunge"
  },
  {
   "id": "k_straight_arm_pulldown",
-  "group": "gym"
+  "group": "gym",
+  "name": "Cable – straight-arm pulldown"
  },
  {
   "id": "k_overhead_triceps",
-  "group": "gym"
+  "group": "gym",
+  "name": "Cable – overhead triceps extension"
  },
  {
   "id": "kb_figure8",
-  "group": "kettlebell"
+  "group": "kettlebell",
+  "name": "Kettlebell figure-8"
  },
  {
   "id": "kb_clean_press",
-  "group": "kettlebell"
+  "group": "kettlebell",
+  "name": "Kettlebell clean and press"
  },
  {
   "id": "kb_thruster",
-  "group": "kettlebell"
+  "group": "kettlebell",
+  "name": "Single-arm kettlebell thruster"
  },
  {
   "id": "kb_sumo_high_pull",
-  "group": "kettlebell"
+  "group": "kettlebell",
+  "name": "Kettlebell sumo deadlift high pull"
  },
  {
   "id": "kb_suitcase_carry",
-  "group": "kettlebell"
+  "group": "kettlebell",
+  "name": "Kettlebell suitcase carry"
  },
  {
   "id": "kb_floor_press",
-  "group": "kettlebell"
+  "group": "kettlebell",
+  "name": "Kettlebell floor press"
  },
  {
   "id": "kb_rack_reverse_lunge",
-  "group": "kettlebell"
+  "group": "kettlebell",
+  "name": "Kettlebell rack reverse lunge"
  },
  {
   "id": "bw_split_squat",
-  "group": "bodyweight"
+  "group": "bodyweight",
+  "name": "Bodyweight split squat"
  },
  {
   "id": "bw_sl_rdl",
-  "group": "bodyweight"
+  "group": "bodyweight",
+  "name": "Single-leg Romanian deadlift"
  },
  {
   "id": "bw_donkey_kick",
-  "group": "bodyweight"
+  "group": "bodyweight",
+  "name": "Donkey kick"
  },
  {
   "id": "bw_bear_crawl",
-  "group": "bodyweight"
+  "group": "bodyweight",
+  "name": "Bear crawl"
  },
  {
   "id": "bw_swimmer",
-  "group": "bodyweight"
+  "group": "bodyweight",
+  "name": "Swimmers"
  },
  {
   "id": "pullup_negative",
-  "group": "bodyweight"
+  "group": "bodyweight",
+  "name": "Negative pull-up"
  },
  {
   "id": "flexed_arm_hang",
-  "group": "bodyweight"
+  "group": "bodyweight",
+  "name": "Chin-over-bar hold"
  },
  {
   "id": "skater_hops",
-  "group": "hiit"
+  "group": "hiit",
+  "name": "Skater hops"
  },
  {
   "id": "star_jump",
-  "group": "hiit"
+  "group": "hiit",
+  "name": "Star jumps"
  },
  {
   "id": "shadow_boxing",
-  "group": "hiit"
+  "group": "hiit",
+  "name": "Shadow boxing"
  },
  {
   "id": "plyo_pushup",
-  "group": "hiit"
+  "group": "hiit",
+  "name": "Explosive push-up"
  },
  {
   "id": "inchworm",
-  "group": "hiit"
+  "group": "hiit",
+  "name": "Inchworm"
  },
  {
   "id": "fast_feet",
-  "group": "hiit"
+  "group": "hiit",
+  "name": "Fast feet"
  },
  {
   "id": "lunge_knee_drive",
-  "group": "hiit"
+  "group": "hiit",
+  "name": "Reverse lunge with knee drive"
  }
 ]

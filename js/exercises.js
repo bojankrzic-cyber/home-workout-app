@@ -2612,8 +2612,8 @@
     }, [['triceps'], ['delts', 'abs']], ['roke'], 'triceps', 1);
 
     // ---------------------------------------------------------------- KETTLEBELL
-    var fig8A = stand({ t: 126, lN: [38, -6], hd: 22, aN: [26, 26], aF: [20, 20], kb: 26 });
-    var fig8B = stand({ t: 126, lN: [38, -6], hd: 22, aN: [-26, -26], aF: [-22, -22], kb: -26 });
+    var fig8A = stand({ t: 126, lN: [38, -6], hd: 22, aN: [38, 38], aF: [30, 30], kb: 38 });
+    var fig8B = stand({ t: 126, lN: [38, -6], hd: 22, aN: [-34, -34], aF: [-30, -30], kb: -34 });
     reg({
       id: 'kb_figure8', name: 'Kettlebell figure-8', equip: ['kb'], type: 'strength', unit: 'kg', load: 12, inc: 4, secPerRep: 3,
       muscles: 'Grip, core, hips, shoulders', tempo: 'Smooth, steady',
@@ -2670,7 +2670,7 @@
     ['db_thruster', 'wall_ball', 'kb_goblet_squat', 'bw_squat', 'jump_squat'].forEach(function (x) { PATTERNS.kbthr.push(x); });
 
     var sumoBot = stand({ t: 118, lN: [70, -22], aN: [-8, -8], hd: 22, kb: 0 });
-    var sumoTop = stand({ t: 182, aN: [100, 150], aF: [96, 146], hd: -4, kb: 0 });
+    var sumoTop = stand({ t: 182, aN: [98, -40], aF: [92, -42], hd: -4, kb: 0 });
     var sumoMid = stand({ t: 156, lN: [20, -8], aN: [60, 60], hd: 6, kb: 0 });
     reg({
       id: 'kb_sumo_high_pull', name: 'Kettlebell sumo deadlift high pull', equip: ['kb'], type: 'strength', unit: 'kg', load: 16, inc: 4, secPerRep: 3,
@@ -2856,8 +2856,8 @@
           { d: 1.2, l: 'Lower slowly', p: fahTop }
         ]
       }
-    }, [['lats', 'biceps'], ['forearms', 'traps']], ['hrbet', 'roke'], 'vpull');
-    placeAfter('vpull', 'flexed_arm_hang', 'pullup_negative');
+    }, [['lats', 'biceps'], ['forearms', 'traps']], ['hrbet', 'roke'], 'hang');
+    placeAfter('hang', 'flexed_arm_hang', 'dead_hang');
 
     // ---------------------------------------------------------------- HIIT / conditioning (floor only)
     function skater(front) {   // front = 'N' or 'F': the leg that has just landed
@@ -2932,8 +2932,8 @@
         focus: ['torso', 'upper'],
         frames: [
           { d: 0.5, l: 'Lower', p: pushPose(97, [44, -5]) },
-          { d: 0.18, l: 'Explode', p: pushPose(120, [46, -12]) },
-          { d: 0.12, l: 'Hands off the floor', p: m(pushPose(123, [46, -22]), { pin: ['fN', -85, -12] }) },
+          { d: 0.16, l: 'Explode', p: m(pushPose(114.6, [40, -9]), { pin: ['fN', -85, -9] }) },
+          { d: 0.14, l: 'Hands off the floor', p: m(pushPose(114.6, [40, -18]), { pin: ['fN', -85, -16] }) },
           { d: 0.4, l: 'Soft landing', p: pushPose(114.6, [40, -5]) }
         ]
       }

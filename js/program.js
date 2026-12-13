@@ -36,6 +36,7 @@
         { title: 'Superset A', items: [S('db_bench', 4, [6, 10], 0), S('pullup', 4, [4, 8], 120)] },
         { title: 'Superset B', items: [S('db_row', 3, [8, 12], 0), S('db_shoulder_press', 3, [8, 12], 90)] },
         { title: 'Triset C', items: [S('k_face_pull', 3, [12, 15], 0), S('db_curl', 3, [10, 12], 0), S('k_pushdown', 3, [10, 12], 60)] },
+        { title: 'Superset D', items: [S('db_fly', 3, [10, 12], 0), S('db_skullcrusher', 3, [10, 12], 60)] },
         { title: 'Core', items: [T('plank', 3, 40, 45)] },
         { title: 'Cooldown', items: [T('dead_hang', 2, 30, 30)] }
       ]
@@ -59,6 +60,7 @@
         { title: 'Superset A', items: [S('db_incline', 4, [8, 12], 0), S('k_pulldown', 4, [10, 12], 90)] },
         { title: 'Superset B', items: [S('k_chest_press', 3, [10, 12], 0), S('k_row', 3, [10, 12], 75)] },
         { title: 'Superset C', items: [S('kb_press', 3, [6, 10], 0), S('k_woodchop', 3, [10, 12], 60)] },
+        { title: 'Superset D', items: [S('db_incline_curl', 3, [10, 12], 0), S('k_overhead_triceps', 3, [10, 12], 60)] },
         { title: 'Wrap-up', items: [S('pushup', 2, [8, 20], 60), S('bird_dog', 2, [6, 8], 30, { perSide: true })] },
         { title: 'Finisher', items: [I('row_hiit', 5, 60, 60)] },
         { title: 'Cooldown', items: [T('dead_hang', 1, 30, 10)] }
@@ -70,7 +72,7 @@
         { title: 'Warm-up', items: [C('bike_z2', 6)] },
         { title: 'Main Lift', items: [S('kb_goblet_squat', 4, [8, 10], 120)] },
         { title: 'Superset B', items: [S('db_bench', 3, [8, 10], 0), S('db_row', 3, [8, 12], 90)] },
-        { title: 'Superset C', items: [S('db_rdl', 3, [8, 10], 0), S('k_face_pull', 3, [12, 15], 75)] },
+        { title: 'Triset C', items: [S('db_rdl', 3, [8, 10], 0), S('k_face_pull', 3, [12, 15], 0), S('db_lunge', 3, [8, 10], 75)] },
         { title: 'Core', items: [S('hang_knee_raise', 3, [10, 15], 60)] },
         { title: 'Finisher', items: [I('row_hiit', 6, 30, 30)] },
         { title: 'Cooldown', items: [T('hip_flexor', 1, 40, 10), T('hamstring_bench', 1, 40, 10)] }
@@ -83,6 +85,7 @@
         { title: 'Strength', items: [S('kb_swing', 5, [15, 15], 45)] },
         { title: 'Superset B', items: [S('db_incline', 3, [8, 12], 0), S('pullup', 3, [4, 8], 120)] },
         { title: 'Superset C', items: [S('db_bulgarian', 3, [8, 10], 0), S('back_ext', 3, [12, 15], 75)] },
+        { title: 'Lats', items: [S('db_pullover', 3, [10, 12], 0), S('k_straight_arm_pulldown', 3, [10, 12], 60)] },
         { title: 'Arms', items: [S('db_curl', 2, [10, 12], 0), S('k_pushdown', 2, [10, 12], 60)] },
         { title: 'Core', items: [T('plank', 2, 45, 45)] },
         { title: 'Finisher', items: [I('bike_hiit', 8, 20, 40)] }
@@ -94,7 +97,8 @@
         { title: 'Warm-up', items: [C('bike_z2', 6)] },
         { title: 'Superset A', items: [S('db_hip_thrust', 4, [8, 12], 0), S('k_pulldown', 4, [10, 12], 90)] },
         { title: 'Superset B', items: [S('db_stepup', 3, [8, 10], 0), S('k_chest_press', 3, [10, 12], 75)] },
-        { title: 'Superset C', items: [S('kb_press', 3, [6, 10], 0), S('k_woodchop', 3, [10, 12], 60)] },
+        { title: 'Triset C', items: [S('kb_press', 3, [6, 10], 0), S('db_front_raise', 3, [10, 12], 0), S('k_woodchop', 3, [10, 12], 60)] },
+        { title: 'Pull-up work', items: [S('pullup_negative', 3, [3, 5], 0), T('flexed_arm_hang', 3, 15, 90)] },
         { title: 'Core', items: [S('hang_leg_raise', 3, [6, 10], 45), S('dead_bug', 2, [6, 8], 30, { perSide: true })] },
         { title: 'Conditioning', items: [C('row_steady', 8)] },
         { title: 'Cooldown', items: [T('hamstring_bench', 1, 40, 10)] }
@@ -146,7 +150,7 @@
   // 10 get-ups), a clean-press-squat complex, snatches, EMOM swing conditioning, and a heavier hinge/pull day.
   // fixed: the prescription is the standard itself – goal tweaks never add reps to it (10 get-ups stay 10).
   var F = { fixed: true }, FS = { fixed: true, perSide: true };
-  var KB_WARM = { title: 'Warm-up', items: [S('kb_halo', 2, [5, 5], 0, { perSide: true }), S('kb_goblet_squat', 2, [5, 5], 0), S('glute_bridge', 2, [10, 10], 30)] };
+  var KB_WARM = { title: 'Warm-up', items: [S('kb_halo', 2, [5, 5], 0, { perSide: true }), S('kb_figure8', 2, [6, 6], 0), S('kb_goblet_squat', 2, [5, 5], 0), S('glute_bridge', 2, [10, 10], 30)] };
   SESSIONS.KB1 = {
     name: 'Kettlebell A – Swings & Get-ups', short: 'The daily standard: 100 swings + 10 get-ups', color: '#e9a23b', kb: true,
     blocks: [
@@ -161,7 +165,8 @@
     blocks: [
       { title: 'Warm-up', items: [S('kb_halo', 2, [5, 5], 0, { perSide: true }), S('kb_deadlift', 2, [8, 8], 30)] },
       { title: 'Complex · 5 rounds', items: [S('kb_clean', 5, [2, 2], 0, FS), S('kb_press', 5, [1, 1], 0, FS), S('kb_rack_squat', 5, [3, 3], 90, F)] },
-      { title: 'Pull', items: [S('kb_row', 3, [8, 10], 60, { perSide: true })] },
+      { title: 'Push & pull', items: [S('kb_floor_press', 3, [8, 10], 0, { perSide: true }), S('kb_row', 3, [8, 10], 60, { perSide: true })] },
+      { title: 'Legs', items: [S('kb_rack_reverse_lunge', 3, [6, 8], 60, { perSide: true })] },
       { title: 'Core', items: [T('plank', 2, 40, 30)] },
       { title: 'Cooldown', items: [T('hip_flexor', 1, 40, 10)] }
     ]
@@ -170,6 +175,7 @@
     name: 'Kettlebell C – Snatch & Swing EMOM', short: 'Power, then 10 min of swings on the minute', color: '#e9a23b', kb: true,
     blocks: [
       { title: 'Warm-up', items: [S('kb_halo', 2, [5, 5], 0, { perSide: true }), S('kb_deadlift', 2, [8, 8], 30)] },
+      { title: 'Clean & press', items: [S('kb_clean_press', 3, [3, 3], 45, { perSide: true })] },
       { title: 'Snatch', items: [S('kb_snatch', 5, [5, 5], 60, FS)] },
       { title: 'Superset', items: [S('kb_goblet_squat', 3, [10, 12], 0), S('pushup', 3, [8, 15], 60)] },
       { title: 'EMOM 10 min · 15 swings at the top of every minute', items: [S('kb_swing', 10, [15, 15], 35, F)] },
@@ -182,8 +188,8 @@
       { title: 'Warm-up', items: [S('kb_halo', 2, [5, 5], 0, { perSide: true }), S('glute_bridge', 2, [10, 10], 30)] },
       { title: 'Main Lift', items: [S('kb_deadlift', 4, [8, 10], 90)] },
       { title: 'Superset B', items: [S('kb_row', 4, [8, 10], 0, { perSide: true }), S('kb_press', 4, [5, 8], 75, { perSide: true })] },
-      { title: 'Power', items: [S('kb_swing', 4, [15, 20], 45)] },
-      { title: 'Carry', items: [T('kb_farmers', 3, 40, 45)] },
+      { title: 'Power', items: [S('kb_swing', 4, [15, 20], 0), S('kb_sumo_high_pull', 4, [8, 10], 60)] },
+      { title: 'Carry', items: [T('kb_farmers', 3, 40, 45), T('kb_suitcase_carry', 2, 30, 45, { perSide: true })] },
       { title: 'Core', items: [S('dead_bug', 2, [6, 8], 30, { perSide: true })] }
     ]
   };
@@ -191,7 +197,7 @@
     name: 'Kettlebell E – 20-min Flow', short: 'Circuit: swing · squat · clean · push-up · row', color: '#e9a23b', kb: true,
     blocks: [
       { title: 'Warm-up', items: [S('kb_halo', 1, [5, 5], 15, { perSide: true })] },
-      { title: 'Circuit · 4 rounds', items: [S('kb_swing', 4, [15, 15], 0, F), S('kb_goblet_squat', 4, [10, 10], 0, F), S('kb_clean', 4, [5, 5], 0, FS), S('pushup', 4, [8, 12], 0), S('kb_row', 4, [8, 8], 60, FS)] },
+      { title: 'Circuit · 4 rounds', items: [S('kb_swing', 4, [15, 15], 0, F), S('kb_thruster', 4, [5, 5], 0, FS), S('kb_clean', 4, [5, 5], 0, FS), S('pushup', 4, [8, 12], 0), S('kb_row', 4, [8, 8], 60, FS)] },
       { title: 'Cooldown', items: [T('hip_flexor', 1, 40, 10)] }
     ]
   };
@@ -225,17 +231,17 @@
   }
   var STRETCH = ['hip_flexor', 'hamstring_floor'];
   SESSIONS.RUSH1 = rushSession('Rush Cardio', '25 min · all-out intervals, heart rate up', ['high_knees', 'jumping_jack', 'butt_kicks', 'bw_squat'],
-    [['burpee', 'jumping_jack', 'mountain_climber', 'tuck_jump'], ['squat_thrust', 'butt_kicks', 'jump_squat', 'high_knees'], ['tuck_jump', 'jumping_jack', 'burpee', 'mountain_climber']], 'burpee', STRETCH);
+    [['burpee', 'star_jump', 'mountain_climber', 'tuck_jump'], ['squat_thrust', 'skater_hops', 'jump_squat', 'fast_feet'], ['tuck_jump', 'shadow_boxing', 'burpee', 'mountain_climber']], 'burpee', STRETCH);
   SESSIONS.RUSH2 = rushSession('Rush Legs', '25 min · squats, lunges and jumps', ['jumping_jack', 'bw_squat', 'glute_bridge', 'bw_lunge'],
-    [['bw_squat', 'lunge_jump', 'jump_squat', 'glute_bridge'], ['tuck_jump', 'wall_sit', 'bw_lunge', 'butt_kicks'], ['lunge_jump', 'jump_squat', 'bw_squat', 'high_knees']], 'lunge_jump', STRETCH);
+    [['bw_squat', 'lunge_jump', 'jump_squat', 'glute_bridge'], ['tuck_jump', 'wall_sit', 'lunge_knee_drive', 'skater_hops'], ['lunge_jump', 'jump_squat', 'bw_squat', 'high_knees']], 'lunge_jump', STRETCH);
   SESSIONS.RUSH3 = rushSession('Rush Upper', '25 min · push-ups, pikes and planks', ['jumping_jack', 'mountain_climber', 'knee_pushup', 'superman'],
-    [['pushup', 'shoulder_taps', 'pike_pushup', 'plank'], ['squat_thrust', 'knee_pushup', 'superman', 'pushup'], ['pike_pushup', 'mountain_climber', 'prone_y_raise', 'shoulder_taps']], 'pushup', STRETCH);
+    [['pushup', 'shoulder_taps', 'pike_pushup', 'plank'], ['squat_thrust', 'knee_pushup', 'superman', 'plyo_pushup'], ['pike_pushup', 'inchworm', 'prone_y_raise', 'shoulder_taps']], 'pushup', STRETCH);
   SESSIONS.RUSH4 = rushSession('Rush Core', '25 min · abs, back and planks', ['jumping_jack', 'bird_dog', 'dead_bug', 'glute_bridge'],
     [['plank', 'mountain_climber', 'flutter_kicks', 'superman'], ['shoulder_taps', 'dead_bug', 'hollow_hold', 'flutter_kicks'], ['hollow_hold', 'mountain_climber', 'bird_dog', 'plank']], 'mountain_climber', ['hamstring_floor', 'hip_flexor']);
   SESSIONS.RUSH5 = rushSession('Rush Total Body', '25 min · legs, push, core and cardio mixed', ['high_knees', 'jumping_jack', 'bw_squat', 'knee_pushup'],
-    [['lunge_jump', 'pushup', 'mountain_climber', 'butt_kicks'], ['squat_thrust', 'bw_squat', 'shoulder_taps', 'tuck_jump'], ['pushup', 'jump_squat', 'flutter_kicks', 'burpee']], 'burpee', STRETCH);
+    [['lunge_jump', 'pushup', 'mountain_climber', 'fast_feet'], ['squat_thrust', 'bw_squat', 'shoulder_taps', 'tuck_jump'], ['pushup', 'star_jump', 'flutter_kicks', 'burpee']], 'burpee', STRETCH);
   SESSIONS.RUSH6 = rushSession('Rush Max', '25 min · the hardest one – every move all-out', ['jumping_jack', 'jump_squat', 'mountain_climber', 'butt_kicks'],
-    [['burpee', 'tuck_jump', 'pushup', 'mountain_climber'], ['lunge_jump', 'burpee', 'squat_thrust', 'hollow_hold'], ['tuck_jump', 'burpee', 'shoulder_taps', 'jump_squat']], 'burpee', STRETCH);
+    [['burpee', 'tuck_jump', 'plyo_pushup', 'mountain_climber'], ['lunge_jump', 'burpee', 'squat_thrust', 'hollow_hold'], ['tuck_jump', 'burpee', 'skater_hops', 'jump_squat']], 'burpee', STRETCH);
   var RUSH_KEYS = ['RUSH1', 'RUSH2', 'RUSH3', 'RUSH4', 'RUSH5', 'RUSH6'];
   function nextRushKey(state) {
     var done = state.log.filter(function (l) { return RUSH_KEYS.indexOf(l.session) >= 0; });
@@ -264,6 +270,20 @@
     if (!SESSIONS[k]) return;
     var o = JSON.parse(JSON.stringify(SESSIONS[k])); o.bw = true; o.name = 'Bodyweight · ' + o.name; SESSIONS['BW_' + k] = o;
   });
+  // Bodyweight-only moves take the place of the equipment lifts they stand in for (the clones above only swap them at build time)
+  (function () {
+    function setItem(key, title, from, to, extra) {
+      SESSIONS[key].blocks.forEach(function (b) {
+        if (b.title !== title) return;
+        b.items.forEach(function (it, i) { if (it.id === from) b.items[i] = Object.assign({}, it, { id: to }, extra || {}); });
+      });
+    }
+    setItem('BW_L1', 'Superset B', 'db_rdl', 'bw_sl_rdl', { perSide: true });
+    setItem('BW_L1', 'Superset C', 'db_bulgarian', 'bw_split_squat', { perSide: true });
+    setItem('BW_L2', 'Superset C', 'k_pullthrough', 'bw_donkey_kick', { perSide: true });
+    SESSIONS.BW_F3.blocks.forEach(function (b) { if (b.title === 'Conditioning') b.items = [I('bw_bear_crawl', 6, 30, 30)]; });
+    SESSIONS.BW_U2.blocks.forEach(function (b) { if (b.title === 'Wrap-up') b.items.splice(1, 0, S('bw_swimmer', 2, [10, 12], 30)); });
+  })();
   var BW_ORDER = {};
   Object.keys(GYM_ORDER).forEach(function (n) { BW_ORDER[n] = GYM_ORDER[n].map(function (k) { return 'BW_' + k; }); });
   // HIIT (Rush 25): no-equipment intervals, hardest ones kept apart
@@ -398,14 +418,14 @@
   // Joint-friendly swaps: exercises that load a sore joint give way to a gentler option from the same pattern
   var LIMITS = {
     knee: ['box_jump', 'burpee_bj', 'db_bulgarian', 'kb_lunge', 'sandbag_lunge', 'bw_lunge', 'jump_rope', 'high_knees', 'treadmill_run', 'bb_squat', 'wall_ball', 'db_thruster', 'mountain_climber',
-      'jump_squat', 'burpee', 'wall_sit', 'tuck_jump', 'lunge_jump'],
+      'jump_squat', 'burpee', 'wall_sit', 'tuck_jump', 'lunge_jump', 'skater_hops', 'star_jump', 'fast_feet', 'lunge_knee_drive', 'db_lunge', 'kb_rack_reverse_lunge', 'bw_split_squat', 'kb_thruster'],
     back: ['bb_deadlift', 'bb_squat', 'kb_swing', 'kb_swing1', 'kb_clean', 'kb_snatch', 'back_ext', 'situp', 'hang_leg_raise', 'burpee_bj', 'sled_pull', 'k_sled_pull',
-      'abwheel_rollout', 'susp_fallout', 'ball_slam', 'ball_rot_slam', 'landmine_row', 'superman', 'burpee', 'hollow_hold', 'tuck_jump', 'flutter_kicks'],
+      'abwheel_rollout', 'susp_fallout', 'ball_slam', 'ball_rot_slam', 'landmine_row', 'superman', 'burpee', 'hollow_hold', 'tuck_jump', 'flutter_kicks', 'kb_sumo_high_pull', 'kb_clean_press', 'kb_figure8', 'bw_sl_rdl', 'bw_swimmer'],
     // landmine_press is deliberately NOT here: its arc is the shoulder-friendly vertical press
     shoulder: ['db_shoulder_press', 'kb_press', 'kb_snatch', 'kb_tgu', 'kb_halo', 'bb_bench', 'pullup', 'dead_hang', 'hang_leg_raise', 'hang_knee_raise', 'wall_ball', 'db_thruster', 'pushup', 'skierg', 'k_ski',
-      'dips', 'susp_fallout', 'ball_slam', 'pike_pushup', 'burpee', 'shoulder_taps', 'squat_thrust'],
+      'dips', 'susp_fallout', 'ball_slam', 'pike_pushup', 'burpee', 'shoulder_taps', 'squat_thrust', 'pullup_negative', 'flexed_arm_hang', 'plyo_pushup', 'inchworm', 'bw_bear_crawl', 'kb_clean_press', 'kb_thruster', 'db_front_raise', 'db_pullover'],
     // knee_pushup is deliberately NOT under shoulder: it is the gentler push-up
-    wrist: ['pushup', 'plank', 'kb_tgu', 'mountain_climber', 'burpee_bj', 'bb_bench', 'dips', 'lsit', 'abwheel_rollout', 'knee_pushup', 'pike_pushup', 'burpee', 'shoulder_taps', 'squat_thrust']
+    wrist: ['pushup', 'plank', 'kb_tgu', 'mountain_climber', 'burpee_bj', 'bb_bench', 'dips', 'lsit', 'abwheel_rollout', 'knee_pushup', 'pike_pushup', 'burpee', 'shoulder_taps', 'squat_thrust', 'plyo_pushup', 'inchworm', 'bw_bear_crawl', 'bw_donkey_kick']
   };
   function avoided(state) {
     var out = {};

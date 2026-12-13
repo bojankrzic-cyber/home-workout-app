@@ -36,9 +36,9 @@ const path = require('path'), fs = require('fs');
   }, list.map(x => x.id));
   res.forEach(r => ok(r.svgs.every(n => n > 8), r.id + ': empty render ' + r.svgs));
   res.forEach(r => ok(r.groups.length && r.muscles.p.length, r.id + ': missing groups/muscles'));
-  const n = 7;
+  const n = 6;
   for (let i = 0; i * n < list.length; i++) {
-    await page.evaluate((o) => { document.getElementById('sheet').scrollTop = o; }, i * n * 107);
+    await page.evaluate((o) => { document.getElementById('sheet').scrollTop = o; }, i * n * 108);
     await page.screenshot({ path: out + '/sheet' + i + '.png' });
   }
   console.log('rendered', res.length, 'exercises');
