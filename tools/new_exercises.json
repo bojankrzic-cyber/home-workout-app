@@ -1,0 +1,118 @@
+[
+ {
+  "id": "db_fly",
+  "group": "gym"
+ },
+ {
+  "id": "db_pullover",
+  "group": "gym"
+ },
+ {
+  "id": "db_front_raise",
+  "group": "gym"
+ },
+ {
+  "id": "db_incline_curl",
+  "group": "gym"
+ },
+ {
+  "id": "db_skullcrusher",
+  "group": "gym"
+ },
+ {
+  "id": "db_lunge",
+  "group": "gym"
+ },
+ {
+  "id": "k_straight_arm_pulldown",
+  "group": "gym"
+ },
+ {
+  "id": "k_overhead_triceps",
+  "group": "gym"
+ },
+ {
+  "id": "kb_figure8",
+  "group": "kettlebell"
+ },
+ {
+  "id": "kb_clean_press",
+  "group": "kettlebell"
+ },
+ {
+  "id": "kb_thruster",
+  "group": "kettlebell"
+ },
+ {
+  "id": "kb_sumo_high_pull",
+  "group": "kettlebell"
+ },
+ {
+  "id": "kb_suitcase_carry",
+  "group": "kettlebell"
+ },
+ {
+  "id": "kb_floor_press",
+  "group": "kettlebell"
+ },
+ {
+  "id": "kb_rack_reverse_lunge",
+  "group": "kettlebell"
+ },
+ {
+  "id": "bw_split_squat",
+  "group": "bodyweight"
+ },
+ {
+  "id": "bw_sl_rdl",
+  "group": "bodyweight"
+ },
+ {
+  "id": "bw_donkey_kick",
+  "group": "bodyweight"
+ },
+ {
+  "id": "bw_bear_crawl",
+  "group": "bodyweight"
+ },
+ {
+  "id": "bw_swimmer",
+  "group": "bodyweight"
+ },
+ {
+  "id": "pullup_negative",
+  "group": "bodyweight"
+ },
+ {
+  "id": "flexed_arm_hang",
+  "group": "bodyweight"
+ },
+ {
+  "id": "skater_hops",
+  "group": "hiit"
+ },
+ {
+  "id": "star_jump",
+  "group": "hiit"
+ },
+ {
+  "id": "shadow_boxing",
+  "group": "hiit"
+ },
+ {
+  "id": "plyo_pushup",
+  "group": "hiit"
+ },
+ {
+  "id": "inchworm",
+  "group": "hiit"
+ },
+ {
+  "id": "fast_feet",
+  "group": "hiit"
+ },
+ {
+  "id": "lunge_knee_drive",
+  "group": "hiit"
+ }
+]

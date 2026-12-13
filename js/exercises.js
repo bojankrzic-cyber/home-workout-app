@@ -2459,6 +2459,550 @@
     PATTERN_OF.diamond_pushup = 'pushup'; PATTERNS.pushup.push('diamond_pushup');
     PATTERN_OF.db_hammer_curl = 'curl'; PATTERN_OF.towel_curl = 'curl'; if (PATTERNS.curl) PATTERNS.curl.push('db_hammer_curl', 'towel_curl');
   })();
+  // ======================================================================
+  // Library expansion: more gym (dumbbell / bench / cable), kettlebell, bodyweight and HIIT moves.
+  // Built only from the poses, props and scenery above; each entry also registers its muscles, body-part groups
+  // and movement pattern (so swaps, substitutions and the builder pick it up).
+  (function () {
+    function reg(e, mu, groups, pattern, patternAt) {
+      LIST.push(e); MUSCLES[e.id] = mu; GROUPS[e.id] = groups; PATTERN_OF[e.id] = pattern;
+      var list = PATTERNS[pattern] = PATTERNS[pattern] || [];
+      if (list.indexOf(e.id) < 0) { if (patternAt === undefined) list.push(e.id); else list.splice(patternAt < 0 ? list.length : patternAt, 0, e.id); }
+    }
+    // put `id` right after `after` in an existing pattern list
+    function placeAfter(pattern, id, after) {
+      var list = PATTERNS[pattern], i = list.indexOf(id); if (i >= 0) list.splice(i, 1);
+      var k = list.indexOf(after); list.splice(k < 0 ? list.length : k + 1, 0, id);
+    }
+
+    // ---------------------------------------------------------------- GYM: dumbbells, bench, cables
+    reg({
+      id: 'db_fly', name: 'Dumbbell chest fly', equip: ['db', 'bench'], type: 'strength', unit: 'kg', load: 8, inc: 2,
+      muscles: 'Chest, front delts', tempo: '3-1-1',
+      cues: ['Shoulder blades back and down, dumbbells over the chest, palms facing each other', 'Open the arms in a wide arc with a soft bend in the elbows', 'Stop when the elbows reach bench level, then hug the weights back up'],
+      mistakes: ['Straightening the arms or bending them into a press', 'Lowering too far (shoulder strain)'],
+      anim: {
+        scene: [BENCH_FLAT], hold: { N: 'db', F: 'db' }, focus: ['torso', 'upper'],
+        frames: [
+          { d: 2.2, l: 'Open wide for 3 s', p: benchPose([172, 172]) },
+          { d: 0.4, l: 'Stretch – elbows at bench level', p: benchPose([76, 108]) },
+          { d: 0.9, l: 'Hug the weights up', p: benchPose([76, 108]) },
+          { d: 0.5, l: 'Top', p: benchPose([172, 172]) }
+        ]
+      }
+    }, [['chest'], ['delts']], ['prsa', 'rame'], 'fly', 1);
+
+    reg({
+      id: 'db_pullover', name: 'Dumbbell pullover', equip: ['db', 'bench'], type: 'strength', unit: 'kg', load: 14, inc: 2,
+      muscles: 'Lats, chest, triceps', tempo: '3-1-2',
+      cues: ['Lie across or along the bench, one dumbbell held by the inner plate with both hands', 'Arms nearly straight, lower the weight in an arc behind your head', 'Pull it back over the chest with the lats – ribs stay down'],
+      mistakes: ['Bending the elbows into a triceps extension', 'Arching the lower back to get more range'],
+      anim: {
+        scene: [BENCH_FLAT], hold: { N: 'db', F: 'db' }, focus: ['torso', 'upper'],
+        frames: [
+          { d: 2.2, l: 'Lower behind the head', p: benchPose([176, 176]) },
+          { d: 0.5, l: 'Stretch the lats', p: benchPose([-72, -80]) },
+          { d: 1.0, l: 'Pull back over the chest', p: benchPose([-72, -80]) },
+          { d: 0.5, l: 'Top', p: benchPose([176, 176]) }
+        ]
+      }
+    }, [['lats', 'chest'], ['triceps', 'abs']], ['hrbet', 'prsa'], 'pullover');
+
+    reg({
+      id: 'db_front_raise', name: 'Dumbbell front raise', equip: ['db'], type: 'strength', unit: 'kg', load: 6, inc: 2,
+      muscles: 'Front delts, upper chest', tempo: '1-1-3',
+      cues: ['Stand tall, dumbbells in front of the thighs, ribs down', 'Raise the arms with a soft elbow to shoulder height', 'Lower for 3 s – no swinging from the hips'],
+      mistakes: ['Swinging the weights up with the body', 'Lifting above shoulder height and shrugging'],
+      anim: {
+        hold: { N: 'db', F: 'db' }, focus: ['upper', 'fore'],
+        frames: [
+          { d: 0.9, l: 'Raise', p: stand({ aN: [6, 6] }) },
+          { d: 0.5, l: 'Shoulder height', p: stand({ aN: [88, 90] }) },
+          { d: 1.8, l: 'Lower for 3 s', p: stand({ aN: [88, 90] }) },
+          { d: 0.3, l: '', p: stand({ aN: [6, 6] }) }
+        ]
+      }
+    }, [['delts'], ['chest', 'traps']], ['rame'], 'raise');
+
+    reg({
+      id: 'db_incline_curl', name: 'Incline dumbbell curl', equip: ['db', 'bench'], type: 'strength', unit: 'kg', load: 8, inc: 2,
+      muscles: 'Biceps (long head), forearms', tempo: '1-1-3',
+      cues: ['Backrest at ~45°, shoulders pinned back against the pad', 'Let the arms hang straight down to a full stretch', 'Curl up without moving the elbows forward, lower for 3 s'],
+      mistakes: ['Elbows swinging forward', 'Cutting the stretch short at the bottom'],
+      anim: {
+        scene: [BENCH_INC], hold: { N: 'db', F: 'db' }, focus: ['upper', 'fore'],
+        frames: [
+          { d: 0.9, l: 'Curl', p: incPose([0, 0]) },
+          { d: 0.5, l: 'Squeeze', p: incPose([4, 150]) },
+          { d: 1.8, l: 'Lower for 3 s', p: incPose([4, 150]) },
+          { d: 0.3, l: 'Full stretch', p: incPose([0, 0]) }
+        ]
+      }
+    }, [['biceps'], ['forearms']], ['roke'], 'curl', 1);
+
+    reg({
+      id: 'db_skullcrusher', name: 'Lying dumbbell triceps extension', equip: ['db', 'bench'], type: 'strength', unit: 'kg', load: 8, inc: 2,
+      muscles: 'Triceps', tempo: '3-0-1',
+      cues: ['Lie on the bench, dumbbells over the chest, palms facing each other', 'Only the forearms move – upper arms stay vertical', 'Lower toward the forehead for 3 s, then extend and squeeze'],
+      mistakes: ['Elbows flaring out or drifting back over the head', 'Letting the weights crash toward the face'],
+      anim: {
+        scene: [BENCH_FLAT], hold: { N: 'db', F: 'db' }, focus: ['upper', 'fore'],
+        frames: [
+          { d: 2.2, l: 'Lower to the forehead', p: benchPose([180, 180]) },
+          { d: 0.4, l: 'Stretch', p: benchPose([180, -100]) },
+          { d: 0.9, l: 'Extend', p: benchPose([180, -100]) },
+          { d: 0.5, l: 'Lockout', p: benchPose([180, 180]) }
+        ]
+      }
+    }, [['triceps'], ['delts']], ['roke'], 'triceps', 1);
+
+    // reverse lunge with the weights hanging at the sides (the near hand carries the dumbbell in the side view)
+    function dbLunge(hip, fN, fF) { return m(lungeP(hip, fN, fF), { aN: [0, 0] }); }
+    reg({
+      id: 'db_lunge', name: 'Dumbbell reverse lunge', equip: ['db'], type: 'strength', unit: 'kg', load: 8, inc: 2, repsPerCycle: 2, secPerRep: 3,
+      muscles: 'Quads, glutes', tempo: '2-0-1',
+      cues: ['Dumbbells at your sides, chest tall, core braced', 'Step back and drop the back knee toward the floor', 'Push through the front heel to stand, then switch legs'],
+      mistakes: ['Front knee collapsing inward', 'Torso folding forward'],
+      anim: {
+        hold: { N: 'db', F: 'db' }, focus: ['thigh', 'glute'],
+        frames: [
+          { d: 0.6, l: 'Step back', p: dbLunge([0, -92], [6, -6], [-6, -6]) },
+          { d: 0.4, l: 'Knee to the floor', p: dbLunge([-6, -50], [36, -6], [-44, -10]) },
+          { d: 0.8, l: 'Drive up through the front heel', p: dbLunge([-6, -50], [36, -6], [-44, -10]) },
+          { d: 0.6, l: 'Other leg', p: dbLunge([0, -92], [-6, -6], [6, -6]) },
+          { d: 0.4, l: 'Knee to the floor', p: dbLunge([-6, -50], [-44, -10], [36, -6]) },
+          { d: 0.8, l: 'Drive up through the front heel', p: dbLunge([-6, -50], [-44, -10], [36, -6]) }
+        ]
+      }
+    }, [['quads', 'glutes'], ['hams', 'abs']], ['noge', 'zadnjica'], 'lunge');
+    placeAfter('lunge', 'db_lunge', 'db_stepup');
+
+    var K_STRAIGHT = { type: 'kinesis', x: 100, pulleys: [[82, -205]] };
+    reg({
+      id: 'k_straight_arm_pulldown', name: 'Cable – straight-arm pulldown', equip: ['kinesis'], type: 'strength', unit: 'stopnja', load: 6, inc: 1,
+      muscles: 'Lats, triceps (long head), core', tempo: '1-1-3',
+      cues: ['Face the machine, high pulleys, slight hinge at the hips', 'Arms almost straight – sweep the bar down to the thighs', 'Squeeze the lats 1 s, return slowly until you feel the stretch'],
+      mistakes: ['Bending the elbows into a pushdown', 'Rocking the torso to move the weight'],
+      anim: {
+        scene: [K_STRAIGHT], cables: cab(K_STRAIGHT), hold: { N: 'handle', F: 'handle' }, focus: ['torso', 'upper'],
+        frames: [
+          { d: 0.9, l: 'Sweep down, arms straight', p: stand({ t: 168, hd: -4, aN: [140, 142] }) },
+          { d: 0.5, l: 'Squeeze the lats', p: stand({ t: 166, hd: -4, aN: [14, 16] }) },
+          { d: 1.8, l: 'Slowly back up', p: stand({ t: 166, hd: -4, aN: [14, 16] }) },
+          { d: 0.3, l: 'Stretch', p: stand({ t: 168, hd: -4, aN: [140, 142] }) }
+        ]
+      }
+    }, [['lats'], ['triceps', 'abs']], ['hrbet', 'roke'], 'pullover');
+    ['k_pulldown', 'pullup', 'superman', 'prone_y_raise'].forEach(function (x) { if (PATTERNS.pullover.indexOf(x) < 0) PATTERNS.pullover.push(x); });
+
+    reg({
+      id: 'k_overhead_triceps', name: 'Cable – overhead triceps extension', equip: ['kinesis'], type: 'strength', unit: 'stopnja', load: 5, inc: 1,
+      muscles: 'Triceps (long head)', tempo: '1-1-3',
+      cues: ['Back to the machine, low pulley, split stance, rope or handle behind the head', 'Elbows point up and stay close to the ears', 'Extend until the arms are straight overhead, lower for 3 s'],
+      mistakes: ['Elbows flaring wide', 'Arching the lower back as the arms go up'],
+      anim: {
+        scene: [K_LOW_BEHIND], cables: cab(K_LOW_BEHIND), hold: { N: 'handle', F: 'handle' }, focus: ['upper'],
+        frames: [
+          { d: 0.9, l: 'Extend overhead', p: split({ t: 176, aN: [172, -28] }) },
+          { d: 0.5, l: 'Squeeze', p: split({ t: 178, aN: [176, 176] }) },
+          { d: 1.8, l: 'Lower behind the head', p: split({ t: 178, aN: [176, 176] }) },
+          { d: 0.3, l: 'Stretch', p: split({ t: 176, aN: [172, -28] }) }
+        ]
+      }
+    }, [['triceps'], ['delts', 'abs']], ['roke'], 'triceps', 1);
+
+    // ---------------------------------------------------------------- KETTLEBELL
+    var fig8A = stand({ t: 126, lN: [38, -6], hd: 22, aN: [26, 26], aF: [20, 20], kb: 26 });
+    var fig8B = stand({ t: 126, lN: [38, -6], hd: 22, aN: [-26, -26], aF: [-22, -22], kb: -26 });
+    reg({
+      id: 'kb_figure8', name: 'Kettlebell figure-8', equip: ['kb'], type: 'strength', unit: 'kg', load: 12, inc: 4, secPerRep: 3,
+      muscles: 'Grip, core, hips, shoulders', tempo: 'Smooth, steady',
+      cues: ['Wide stance, hinge with a flat back, soft knees', 'Pass the bell between the legs and around the outside of each leg', 'Hips stay level – the hands do the weaving, the back stays flat'],
+      mistakes: ['Rounding the back to reach lower', 'Standing up and down instead of staying in the hinge'],
+      anim: {
+        hold: { N: 'kb' }, focus: ['torso', 'fore', 'thigh'],
+        frames: [
+          { d: 0.8, l: 'Around the outside of the leg', p: fig8A },
+          { d: 0.7, l: 'Pass between the legs', p: fig8B },
+          { d: 0.8, l: 'Around the other leg', p: fig8A },
+          { d: 0.7, l: 'Pass back through', p: fig8B }
+        ]
+      }
+    }, [['abs', 'forearms'], ['glutes', 'hams', 'delts']], ['trup', 'zadnjica', 'rame'], 'kbcirc');
+    ['kb_halo', 'bird_dog', 'dead_bug'].forEach(function (x) { PATTERNS.kbcirc.push(x); });
+
+    reg({
+      id: 'kb_clean_press', name: 'Kettlebell clean and press', equip: ['kb'], type: 'strength', unit: 'kg', load: 12, inc: 4, perSide: true, secPerRep: 5,
+      muscles: 'Glutes, hamstrings, shoulders, triceps', tempo: 'Clean fast, press smooth',
+      cues: ['Hike the bell back, snap the hips and zip it up to the rack', 'Settle in the rack – wrist straight, elbow on the ribs, glutes tight', 'Press straight up, biceps by the ear, then lower to the rack and drop into the next hike'],
+      mistakes: ['Pressing before the bell has settled in the rack', 'Leaning back at lockout'],
+      anim: {
+        hold: { N: 'kb' }, focus: ['glute', 'upper', 'fore'],
+        frames: [
+          { d: 0.5, l: 'Hike back', p: swing1Bot },
+          { d: 0.3, l: 'Hip snap – clean', p: cleanPull },
+          { d: 0.5, l: 'Rack', p: pressRack },
+          { d: 0.8, l: 'Press overhead', p: pressTop },
+          { d: 1.2, l: 'Lower to the rack', p: pressTop },
+          { d: 0.4, l: 'Rack – then hike again', p: pressRack }
+        ]
+      }
+    }, [['glutes', 'hams', 'delts'], ['triceps', 'traps', 'forearms', 'abs']], ['zadnjica', 'rame', 'trup'], 'kbcp');
+    ['kb_press', 'db_shoulder_press', 'k_shoulder_press', 'pike_pushup', 'pushup'].forEach(function (x) { PATTERNS.kbcp.push(x); });
+
+    var thrKbBot = stand({ t: 152, lN: [100, -35], aN: [24, 172], aF: [10, 34], kb: 210, hd: 8 });
+    reg({
+      id: 'kb_thruster', name: 'Single-arm kettlebell thruster', equip: ['kb'], type: 'strength', unit: 'kg', load: 12, inc: 4, perSide: true, secPerRep: 4,
+      muscles: 'Quads, glutes, shoulders, core', tempo: 'Fluid, no pause',
+      cues: ['Bell in the rack, elbow on the ribs, feet shoulder-width', 'Squat to parallel keeping the bell tight to the chest', 'Drive up hard and let the leg power carry the bell overhead in one move'],
+      mistakes: ['Pausing between the squat and the press', 'Elbow dropping so the bell slides forward'],
+      anim: {
+        hold: { N: 'kb' }, focus: ['thigh', 'glute', 'upper'],
+        frames: [
+          { d: 0.5, l: 'Rack', p: pressRack },
+          { d: 0.8, l: 'Squat', p: thrKbBot },
+          { d: 0.4, l: 'Drive and press', p: pressTop },
+          { d: 0.8, l: 'Lock out', p: pressTop },
+          { d: 0.6, l: 'Back to the rack', p: pressRack }
+        ]
+      }
+    }, [['quads', 'glutes', 'delts'], ['triceps', 'abs', 'traps']], ['noge', 'rame', 'zadnjica'], 'kbthr');
+    ['db_thruster', 'wall_ball', 'kb_goblet_squat', 'bw_squat', 'jump_squat'].forEach(function (x) { PATTERNS.kbthr.push(x); });
+
+    var sumoBot = stand({ t: 118, lN: [70, -22], aN: [-8, -8], hd: 22, kb: 0 });
+    var sumoTop = stand({ t: 182, aN: [100, 150], aF: [96, 146], hd: -4, kb: 0 });
+    var sumoMid = stand({ t: 156, lN: [20, -8], aN: [60, 60], hd: 6, kb: 0 });
+    reg({
+      id: 'kb_sumo_high_pull', name: 'Kettlebell sumo deadlift high pull', equip: ['kb'], type: 'strength', unit: 'kg', load: 16, inc: 4, secPerRep: 3,
+      muscles: 'Glutes, hamstrings, traps, delts', tempo: 'Explosive',
+      cues: ['Wide stance, bell between the feet, flat back and hips low', 'Drive the floor away and finish tall with the hips', 'Pull the elbows high and wide – the bell travels to chest height, then lower under control'],
+      mistakes: ['Pulling with the arms before the hips finish', 'Rounding the back at the bottom'],
+      anim: {
+        hold: { N: 'kb' }, focus: ['glute', 'thigh', 'upper'],
+        frames: [
+          { d: 0.7, l: 'Hips low, flat back', p: sumoBot },
+          { d: 0.3, l: 'Drive the floor away', p: sumoMid },
+          { d: 0.4, l: 'Elbows high – chest height', p: sumoTop },
+          { d: 0.9, l: 'Lower under control', p: sumoMid }
+        ]
+      }
+    }, [['glutes', 'hams', 'traps'], ['delts', 'forearms', 'lowback', 'quads']], ['zadnjica', 'noge', 'rame', 'kardio'], 'kbhp');
+    ['kb_swing', 'kb_swing1', 'db_rdl', 'k_pullthrough', 'glute_bridge'].forEach(function (x) { PATTERNS.kbhp.push(x); });
+
+    reg({
+      id: 'kb_suitcase_carry', name: 'Kettlebell suitcase carry', equip: ['kb'], type: 'cardio', unit: 'kg', load: 16, inc: 4, perSide: true,
+      muscles: 'Obliques, grip, shoulders, glutes', tempo: 'Slow, upright steps',
+      cues: ['One bell in one hand at your side, free arm out for balance', 'Stand tall – don\'t lean toward the bell, ribs stacked over the hips', 'Walk with calm steps and switch hands halfway'],
+      mistakes: ['Leaning away from the bell', 'Shrugging the loaded shoulder to the ear'],
+      anim: m(carryAnim, { hold: { N: 'kb' }, label: 'Tall, no leaning' })
+    }, [['obliques', 'forearms'], ['abs', 'traps', 'glutes']], ['trup', 'roke', 'kardio'], 'carry');
+    placeAfter('carry', 'kb_suitcase_carry', 'kb_farmers');
+
+    function floorPress(arm) {
+      return { r: [0, -13], t: -90, hd: 0, aN: arm, aF: [92, 92], lN: [0, 0, 90], ik: { fN: [40, -6], fF: [37, -6] }, kb: 180 };
+    }
+    reg({
+      id: 'kb_floor_press', name: 'Kettlebell floor press', equip: ['kb'], type: 'strength', unit: 'kg', load: 12, inc: 4, perSide: true,
+      muscles: 'Chest, triceps, front delts', tempo: '2-1-1',
+      cues: ['Lie on the floor, knees bent, bell held in the rack position on one arm', 'Lower until the back of the upper arm touches the floor', 'Pause, then press straight up and lock out over the shoulder'],
+      mistakes: ['Wrist bending back under the bell', 'Elbow flaring out to 90°'],
+      anim: {
+        hold: { N: 'kb' }, focus: ['torso', 'upper'],
+        frames: [
+          { d: 1.6, l: 'Lower to the floor', p: floorPress([180, 180]) },
+          { d: 0.5, l: 'Pause on the floor', p: floorPress([96, 178]) },
+          { d: 0.8, l: 'Press', p: floorPress([96, 178]) },
+          { d: 0.5, l: 'Lockout', p: floorPress([180, 180]) }
+        ]
+      }
+    }, [['chest', 'triceps'], ['delts', 'abs']], ['prsa', 'roke', 'rame'], 'hpush');
+    placeAfter('hpush', 'kb_floor_press', 'k_press_1arm');
+
+    function rackLunge(hip, fN, fF) { return m(lungeP(hip, fN, fF), { aN: [22, 172], aF: [8, 30], kb: 210 }); }
+    reg({
+      id: 'kb_rack_reverse_lunge', name: 'Kettlebell rack reverse lunge', equip: ['kb'], type: 'strength', unit: 'kg', load: 12, inc: 4, perSide: true, repsPerCycle: 2, secPerRep: 3,
+      muscles: 'Quads, glutes, core', tempo: '2-0-1',
+      cues: ['One bell in the rack position, elbow tucked, wrist straight', 'Step back and lower the back knee toward the floor, torso tall', 'Push through the front heel to stand – the bell stays still'],
+      mistakes: ['Leaning away from the bell', 'Front knee collapsing inward'],
+      anim: {
+        hold: { N: 'kb' }, focus: ['thigh', 'glute', 'torso'],
+        frames: [
+          { d: 0.6, l: 'Step back', p: rackLunge([0, -92], [6, -6], [-6, -6]) },
+          { d: 0.4, l: 'Knee to the floor', p: rackLunge([-6, -50], [36, -6], [-44, -10]) },
+          { d: 0.8, l: 'Drive up', p: rackLunge([-6, -50], [36, -6], [-44, -10]) },
+          { d: 0.6, l: 'Other leg', p: rackLunge([0, -92], [-6, -6], [6, -6]) },
+          { d: 0.4, l: 'Knee to the floor', p: rackLunge([-6, -50], [-44, -10], [36, -6]) },
+          { d: 0.8, l: 'Drive up', p: rackLunge([-6, -50], [-44, -10], [36, -6]) }
+        ]
+      }
+    }, [['quads', 'glutes'], ['abs', 'delts', 'hams']], ['noge', 'zadnjica', 'trup'], 'lunge');
+    placeAfter('lunge', 'kb_rack_reverse_lunge', 'kb_lunge');
+
+    // ---------------------------------------------------------------- BODYWEIGHT (floor and wall station)
+    function splitSquat(hip, fN, fF) { return m(lungeP(hip, fN, fF), { aN: [24, -30] }); }
+    reg({
+      id: 'bw_split_squat', name: 'Bodyweight split squat', equip: ['floor'], type: 'strength', unit: 'bw', load: 0, inc: 0, perSide: true,
+      muscles: 'Quads, glutes', tempo: '2-1-1',
+      cues: ['Long stride, hands on hips, front foot flat', 'Drop straight down – the back knee travels toward the floor', 'Drive through the front heel, torso stays tall'],
+      mistakes: ['Stride too short – knee far past the toes', 'Hips shifting back instead of dropping down'],
+      anim: {
+        focus: ['thigh', 'glute'],
+        frames: [
+          { d: 1.6, l: 'Lower straight down', p: splitSquat([-4, -76], [36, -6], [-44, -10]) },
+          { d: 0.5, l: 'Back knee near the floor', p: splitSquat([-6, -50], [36, -6], [-44, -10]) },
+          { d: 0.9, l: 'Drive up', p: splitSquat([-6, -50], [36, -6], [-44, -10]) },
+          { d: 0.4, l: '', p: splitSquat([-4, -76], [36, -6], [-44, -10]) }
+        ]
+      }
+    }, [['quads', 'glutes'], ['hams', 'calves']], ['noge', 'zadnjica'], 'lunge');
+    placeAfter('lunge', 'bw_split_squat', 'bw_lunge');
+
+    var slTop = stand({ t: 180, hd: 0, lN: [0, 0], lF: [-12, -12, 58], aN: [0, 0] });
+    var slBot = stand({ t: 100, hd: 14, lN: [0, 0], lF: [-80, -80, -10], aN: [6, 6] });
+    reg({
+      id: 'bw_sl_rdl', name: 'Single-leg Romanian deadlift', equip: ['floor'], type: 'strength', unit: 'bw', load: 0, inc: 0, perSide: true,
+      muscles: 'Hamstrings, glutes, balance', tempo: '3-0-1',
+      cues: ['Soft knee on the standing leg, hands hang in front of you', 'Hinge at the hip – the free leg and torso lower together like a seesaw', 'Squeeze the glute to stand tall, hips stay square to the floor'],
+      mistakes: ['Rounding the back to reach the floor', 'Opening the hips up toward the ceiling'],
+      anim: {
+        focus: ['thigh', 'glute', 'torso'],
+        frames: [
+          { d: 2.2, l: 'Hinge – leg back, back flat', p: slTop },
+          { d: 0.5, l: 'Hamstring stretch', p: slBot },
+          { d: 1.0, l: 'Stand up through the glute', p: slBot },
+          { d: 0.5, l: 'Tall', p: slTop }
+        ]
+      }
+    }, [['hams', 'glutes'], ['lowback', 'abs']], ['zadnjica', 'noge', 'hrbet'], 'hinge');
+
+    reg({
+      id: 'bw_donkey_kick', name: 'Donkey kick', equip: ['floor'], type: 'strength', unit: 'bw', load: 0, inc: 0, perSide: true,
+      muscles: 'Glutes, hamstrings', tempo: '1-2-2',
+      cues: ['On all fours, back flat, hands under the shoulders', 'Keep the knee bent 90° and press the heel toward the ceiling', 'Squeeze the glute for 2 s – hips stay square, no arching'],
+      mistakes: ['Arching the lower back to kick higher', 'Rotating the hips open'],
+      anim: {
+        focus: ['glute', 'thigh'],
+        frames: [
+          { d: 0.9, l: 'Kick the heel up', p: quad([0, 0], [0, 0], [0, -90, -160], [0, -90, -160]) },
+          { d: 1.2, l: 'Squeeze 2 s', p: quad([0, 0], [0, 0], [0, -90, -160], [-98, -188, -110]) },
+          { d: 1.4, l: 'Slowly lower', p: quad([0, 0], [0, 0], [0, -90, -160], [-98, -188, -110]) },
+          { d: 0.3, l: '', p: quad([0, 0], [0, 0], [0, -90, -160], [0, -90, -160]) }
+        ]
+      }
+    }, [['glutes'], ['hams', 'lowback']], ['zadnjica', 'noge'], 'bridge');
+    PATTERNS.swing.push('bw_donkey_kick');
+
+    function bear(hN, hF, fN, fF) { return { r: [0, -52], t: 104, hd: -10, ik: { hN: hN, hF: hF, fN: fN, fF: fF } }; }
+    reg({
+      id: 'bw_bear_crawl', name: 'Bear crawl', equip: ['floor'], type: 'cardio', unit: 's', repsPerCycle: 2,
+      muscles: 'Shoulders, core, quads, heart', tempo: 'Slow and controlled, or fast',
+      cues: ['Hands under the shoulders, knees hover a hand-width above the floor', 'Move opposite hand and foot together – small steps', 'Keep the back flat and the hips low and level'],
+      mistakes: ['Hips piking up toward the ceiling', 'Knees dropping to the floor'],
+      anim: {
+        focus: ['torso', 'upper', 'thigh'],
+        frames: [
+          { d: 0.5, l: 'Right hand, left foot forward', p: bear([58, -5], [40, -5], [-26, -6], [-2, -6]) },
+          { d: 0.5, l: 'Left hand, right foot forward', p: bear([40, -5], [58, -5], [-2, -6], [-26, -6]) }
+        ]
+      }
+    }, [['delts', 'abs'], ['quads', 'triceps', 'hipflex']], ['kardio', 'trup', 'rame'], 'intervals');
+
+    function swim(a, aF, l, lF) { return { r: [0, -11], t: 90 + 9, hd: -3, aN: [a, a], aF: [aF, aF], lN: [-90 - l, -90 - l, -80 - l * 0.6], lF: [-90 - lF, -90 - lF, -80 - lF * 0.6] }; }
+    reg({
+      id: 'bw_swimmer', name: 'Swimmers', equip: ['floor'], type: 'strength', unit: 'bw', load: 0, inc: 0, secPerRep: 2,
+      muscles: 'Lower back, glutes, rear shoulders', tempo: 'Slow flutter',
+      cues: ['Lie face down, arms long in front, forehead hovering over the floor', 'Lift one arm and the opposite leg a few centimetres', 'Switch sides in a slow flutter – hips stay glued to the floor'],
+      mistakes: ['Cranking the neck up', 'Kicking from the knees instead of the glutes'],
+      anim: {
+        focus: ['torso', 'glute'],
+        frames: [
+          { d: 0.9, l: 'Right arm, left leg', p: swim(108, 90, 0, 10) },
+          { d: 0.9, l: 'Left arm, right leg', p: swim(90, 108, 10, 0) }
+        ]
+      }
+    }, [['lowback', 'glutes'], ['traps', 'delts', 'hams']], ['hrbet', 'zadnjica'], 'superman');
+    PATTERNS.backext.push('bw_swimmer');
+
+    reg({
+      id: 'pullup_negative', name: 'Negative pull-up', equip: ['wall'], type: 'strength', unit: 'bw', load: 0, inc: 0,
+      muscles: 'Lats, biceps, core', tempo: '0-1-5',
+      cues: ['Jump or step up so your chin is over the bar', 'Hold the top for 1 s, shoulder blades set', 'Lower yourself as slowly as you can – 5 s to a full hang'],
+      mistakes: ['Dropping fast instead of controlling the descent', 'Skipping the full hang at the bottom'],
+      anim: {
+        scene: [WALL], focus: ['torso', 'upper'],
+        frames: [
+          { d: 0.6, l: 'Start with the chin over the bar', p: hang({ t: 184, hd: -8, aN: [36, 170], aF: [33, 168], lN: [22, -10, 40] }) },
+          { d: 0.8, l: 'Hold 1 s', p: hang({ t: 184, hd: -8, aN: [36, 170], aF: [33, 168], lN: [22, -10, 40] }) },
+          { d: 3.8, l: 'Lower for 5 s', p: hang({ lN: [12, -6, 40] }) },
+          { d: 0.6, l: 'Full hang', p: hang({ lN: [12, -6, 40] }) }
+        ]
+      }
+    }, [['lats', 'biceps'], ['forearms', 'traps', 'abs']], ['hrbet', 'roke', 'trup'], 'vpull');
+    placeAfter('vpull', 'pullup_negative', 'chinup_neutral');
+
+    var fahTop = hang({ t: 184, hd: -8, aN: [36, 170], aF: [33, 168], lN: [22, -10, 40] });
+    var fahTop2 = hang({ t: 183, hd: -8, aN: [34, 172], aF: [31, 170], lN: [18, -8, 40] });
+    reg({
+      id: 'flexed_arm_hang', name: 'Chin-over-bar hold', equip: ['wall'], type: 'strength', unit: 's',
+      muscles: 'Lats, biceps, grip', tempo: 'Static hold',
+      cues: ['Jump or step up so your chin is above the bar', 'Elbows tight, shoulder blades down and back', 'Hold and breathe – lower slowly when the chin starts to drop'],
+      mistakes: ['Shrugging the shoulders up to the ears', 'Swinging the legs'],
+      anim: {
+        scene: [WALL], focus: ['torso', 'upper'],
+        frames: [
+          { d: 0.9, l: 'Chin over the bar', p: hang({ lN: [12, -6, 40] }) },
+          { d: 1.8, l: 'Hold – squeeze', p: fahTop },
+          { d: 1.8, l: 'Breathe', p: fahTop2 },
+          { d: 1.2, l: 'Lower slowly', p: fahTop }
+        ]
+      }
+    }, [['lats', 'biceps'], ['forearms', 'traps']], ['hrbet', 'roke'], 'vpull');
+    placeAfter('vpull', 'flexed_arm_hang', 'pullup_negative');
+
+    // ---------------------------------------------------------------- HIIT / conditioning (floor only)
+    function skater(front) {   // front = 'N' or 'F': the leg that has just landed
+      var back = front === 'N' ? 'F' : 'N', o = { pin: ['f' + front, 0, -6], t: 158, hd: 6, aN: [66, 104], aF: [-64, -30] };
+      o['l' + front] = [28, -28, 66]; o['l' + back] = [-50, -80, -20];
+      if (front === 'F') { o.aN = [-64, -30]; o.aF = [66, 104]; }
+      return o;
+    }
+    function skaterAir(a, b) { return { r: [0, -112], t: 162, hd: 4, aN: [30, 70], aF: [-30, -10], lN: a, lF: b }; }
+    reg({
+      id: 'skater_hops', name: 'Skater hops', equip: ['floor'], type: 'cardio', unit: 's', repsPerCycle: 2,
+      muscles: 'Glutes, quads, calves, heart', tempo: 'Fast, side to side',
+      cues: ['Push off one leg and bound sideways, landing softly on the other', 'Sink into the landing and swing the free leg behind you', 'Arms swing across the body for balance and rhythm'],
+      mistakes: ['Landing with a stiff, locked knee', 'Hops too small to feel the push-off'],
+      anim: {
+        focus: ['thigh', 'glute'],
+        frames: [
+          { d: 0.35, l: 'Land and sink – right', p: skater('N') },
+          { d: 0.2, l: 'Bound across', p: skaterAir([-20, -50, 10], [20, -20, 50]) },
+          { d: 0.35, l: 'Land and sink – left', p: skater('F') },
+          { d: 0.2, l: 'Bound across', p: skaterAir([20, -20, 50], [-20, -50, 10]) }
+        ]
+      }
+    }, [['glutes', 'quads'], ['calves', 'abs', 'hams']], ['kardio', 'noge', 'zadnjica'], 'intervals');
+
+    reg({
+      id: 'star_jump', name: 'Star jumps', equip: ['floor'], type: 'cardio', unit: 's', secPerRep: 3,
+      muscles: 'Full body, quads, shoulders, calves', tempo: 'Explosive',
+      cues: ['Drop into a quarter squat with the arms low', 'Explode up and throw the arms and legs out into a star', 'Land softly on the balls of the feet and go straight into the next jump'],
+      mistakes: ['Landing flat-footed with locked knees', 'Arms only halfway up'],
+      anim: {
+        focus: ['thigh', 'upper'],
+        frames: [
+          { d: 0.35, l: 'Quarter squat', p: stand({ t: 152, lN: [80, -30, 90], aN: [-40, -30], hd: 8 }) },
+          { d: 0.28, l: 'Explode', p: { r: [0, -112], t: 178, hd: -4, aN: [172, 172], aF: [172, 172], lN: [24, 24, 94], lF: [-24, -24, 46] } },
+          { d: 0.25, l: 'Star – hang in the air', p: { r: [0, -116], t: 179, hd: -4, aN: [150, 150], aF: [150, 150], lN: [26, 26, 96], lF: [-26, -26, 44] } },
+          { d: 0.4, l: 'Soft landing', p: stand({ t: 158, lN: [60, -22, 90], aN: [40, 50], hd: 6 }) }
+        ]
+      }
+    }, [['quads', 'delts', 'calves'], ['glutes', 'abs']], ['kardio', 'noge', 'rame'], 'intervals');
+
+    function box(jab, cross, bounce) {
+      return {
+        r: [0, -92 + bounce], t: 176 + 4 * cross - 3 * jab, hd: -4,
+        aN: [30 + 58 * jab, 150 - 60 * jab], aF: [26 + 62 * cross, 146 - 56 * cross],
+        ik: { fN: [14, -6], fF: [-14, -6] }, lN: [0, 0, 70], lF: [0, 0, 70]
+      };
+    }
+    reg({
+      id: 'shadow_boxing', name: 'Shadow boxing', equip: ['floor'], type: 'cardio', unit: 's', repsPerCycle: 2,
+      muscles: 'Shoulders, core, calves, heart', tempo: 'Fast, light on the feet',
+      cues: ['Staggered stance, knees soft, hands up by the chin', 'Jab, cross – rotate the hips and snap each punch back to guard', 'Stay on the balls of the feet and keep bouncing'],
+      mistakes: ['Dropping the guard hand', 'Punching with the arm only, no hip rotation'],
+      anim: {
+        focus: ['upper', 'torso'],
+        frames: [
+          { d: 0.18, l: 'Guard', p: box(0, 0, 0) },
+          { d: 0.15, l: 'Jab', p: box(1, 0, 2) },
+          { d: 0.15, l: 'Back to guard', p: box(0, 0, 0) },
+          { d: 0.15, l: 'Cross', p: box(0, 1, 2) },
+          { d: 0.2, l: 'Guard', p: box(0, 0, 0) }
+        ]
+      }
+    }, [['delts', 'abs'], ['triceps', 'obliques', 'calves']], ['kardio', 'rame', 'trup'], 'intervals');
+
+    reg({
+      id: 'plyo_pushup', name: 'Explosive push-up', equip: ['floor'], type: 'cardio', unit: 's', secPerRep: 3,
+      muscles: 'Chest, triceps, shoulders, core', tempo: 'Explosive',
+      cues: ['Strong plank, hands under the shoulders', 'Lower the chest, then push so hard that the hands leave the floor', 'Land with soft elbows and go straight into the next rep – drop to the knees if form breaks'],
+      mistakes: ['Hips sagging on the landing', 'Landing on stiff, locked elbows'],
+      anim: {
+        focus: ['torso', 'upper'],
+        frames: [
+          { d: 0.5, l: 'Lower', p: pushPose(97, [44, -5]) },
+          { d: 0.18, l: 'Explode', p: pushPose(120, [46, -12]) },
+          { d: 0.12, l: 'Hands off the floor', p: m(pushPose(123, [46, -22]), { pin: ['fN', -85, -12] }) },
+          { d: 0.4, l: 'Soft landing', p: pushPose(114.6, [40, -5]) }
+        ]
+      }
+    }, [['chest', 'triceps'], ['delts', 'abs']], ['kardio', 'prsa', 'roke'], 'intervals');
+
+    function worm(r, t, hd, hands, feet) { return { r: r, t: t, hd: hd, ik: { hN: hands, hF: [hands[0] - 3, hands[1]], fN: feet, fF: [feet[0] - 2, feet[1]] } }; }
+    reg({
+      id: 'inchworm', name: 'Inchworm', equip: ['floor'], type: 'cardio', unit: 's',
+      muscles: 'Core, shoulders, hamstrings', tempo: 'Controlled, flowing',
+      cues: ['Stand tall, fold forward and place the hands on the floor', 'Walk the hands out to a long plank, hips in line', 'Walk the feet toward the hands (soft knees) and stand up'],
+      mistakes: ['Hips sagging in the plank', 'Rushing and bending the knees a lot'],
+      anim: {
+        focus: ['torso', 'upper', 'thigh'],
+        frames: [
+          { d: 0.8, l: 'Fold, hands to the floor', p: worm([-70, -92], 40, 25, [-36, -5], [-70, -6]) },
+          { d: 0.7, l: 'Walk the hands out', p: worm([-26, -84], 60, 10, [4, -5], [-70, -6]) },
+          { d: 0.7, l: 'Long plank', p: worm([9, -42], 114.6, -6, [54, -5], [-70, -6]) },
+          { d: 0.7, l: 'Walk the feet in', p: worm([-26, -84], 60, 10, [4, -5], [-70, -6]) }
+        ]
+      }
+    }, [['abs', 'delts'], ['hams', 'triceps', 'chest']], ['kardio', 'trup', 'rame'], 'intervals');
+
+    reg({
+      id: 'fast_feet', name: 'Fast feet', equip: ['floor'], type: 'cardio', unit: 's',
+      muscles: 'Calves, quads, hip flexors, heart', tempo: 'Fastest you can',
+      cues: ['Slight crouch, weight on the balls of the feet', 'Tiny quick steps – feet barely leave the floor', 'Arms pump, eyes forward, stay light'],
+      mistakes: ['Standing tall and flat-footed', 'Steps too big and slow'],
+      anim: {
+        focus: ['thigh', 'shin'], period: 0.34, label: 'Tiny, quick steps',
+        fn: function (u) {
+          var a = Math.sin(u * Math.PI * 2), s1 = Math.max(0, a), s2 = Math.max(0, -a);
+          return {
+            r: [0, -90 + 2 * Math.abs(a)], t: 168, hd: -4,
+            lN: [34 * s1 + 8, -12 * s1 + 8, 70 + 14 * s1], lF: [34 * s2 + 8, -12 * s2 + 8, 70 + 14 * s2],
+            aN: [50 * (s1 - s2), 50 * (s1 - s2) + 90], aF: [50 * (s2 - s1), 50 * (s2 - s1) + 90]
+          };
+        }
+      }
+    }, [['calves', 'quads'], ['hipflex', 'abs']], ['kardio', 'noge'], 'intervals');
+
+    function drive(front) {
+      var back = front === 'N' ? 'F' : 'N', o = stand({ pin: ['f' + front, 0, -6], t: 178, hd: -4, aN: [84, 100], aF: [-40, -20] });
+      o['l' + front] = [0, 0, 72]; o['l' + back] = [100, -6, 50];
+      if (front === 'F') { o.aN = [-40, -20]; o.aF = [84, 100]; }
+      return o;
+    }
+    function ldrive(front) {   // lunge on the 'front' leg, the other one is behind
+      var back = front === 'N' ? 'F' : 'N', p = lungeP([-6, -50], [36, -6], [-44, -10]);
+      return { r: p.r, t: p.t, hd: p.hd, aN: [30, 100], aF: [-30, -20], lN: front === 'N' ? p.lN : p.lF, lF: front === 'N' ? p.lF : p.lN, ik: front === 'N' ? p.ik : { fN: p.ik.fF, fF: p.ik.fN } };
+    }
+    reg({
+      id: 'lunge_knee_drive', name: 'Reverse lunge with knee drive', equip: ['floor'], type: 'cardio', unit: 's', repsPerCycle: 2, secPerRep: 3,
+      muscles: 'Quads, glutes, hip flexors, heart', tempo: 'Fast, fluid',
+      cues: ['Step back into a reverse lunge, torso tall', 'Drive the back knee up to hip height as you stand on the front leg', 'Opposite arm drives forward – land softly and switch legs'],
+      mistakes: ['Leaning back when the knee comes up', 'Stepping back too short'],
+      anim: {
+        focus: ['thigh', 'glute'],
+        frames: [
+          { d: 0.35, l: 'Reverse lunge', p: ldrive('N') },
+          { d: 0.3, l: 'Drive the knee up', p: drive('N') },
+          { d: 0.35, l: 'Reverse lunge', p: ldrive('F') },
+          { d: 0.3, l: 'Drive the knee up', p: drive('F') }
+        ]
+      }
+    }, [['quads', 'glutes'], ['hipflex', 'abs', 'calves']], ['kardio', 'noge', 'zadnjica'], 'intervals');
+
+    ['kb_clean_press', 'kb_thruster', 'kb_sumo_high_pull', 'db_lunge', 'kb_rack_reverse_lunge', 'pullup_negative'].forEach(function (id) { COMPOUND.push(id); });
+  })();
+
   // Finer body-part groups, derived from what each exercise trains: biceps (curls, pulls, rows), triceps (pushes, extensions), lower body (legs + glutes)
   var BICEPS = /curl|chinup|pullup|_row|^row|susp_row|pulldown/, TRICEPS = /pushdown|pushup|dips|bench|press|thruster/;
   Object.keys(GROUPS).forEach(function (id) {
@@ -2469,8 +3013,8 @@
     if (g.indexOf('noge') >= 0 || g.indexOf('zadnjica') >= 0) g.push('spodnji');
   });
   // dedicated arm work should lead its own group
-  ['db_curl', 'k_curl', 'db_hammer_curl', 'towel_curl'].forEach(function (id) { GROUPS[id] = ['biceps'].concat(GROUPS[id].filter(function (x) { return x !== 'biceps'; })); });
-  ['k_pushdown', 'band_pushdown', 'diamond_pushup', 'dips'].forEach(function (id) { GROUPS[id] = ['triceps'].concat(GROUPS[id].filter(function (x) { return x !== 'triceps'; })); });
+  ['db_curl', 'k_curl', 'db_hammer_curl', 'towel_curl', 'db_incline_curl'].forEach(function (id) { GROUPS[id] = ['biceps'].concat(GROUPS[id].filter(function (x) { return x !== 'biceps'; })); });
+  ['k_pushdown', 'band_pushdown', 'diamond_pushup', 'dips', 'db_skullcrusher', 'k_overhead_triceps'].forEach(function (id) { GROUPS[id] = ['triceps'].concat(GROUPS[id].filter(function (x) { return x !== 'triceps'; })); });
 
   var BY_ID = {};
   LIST.forEach(function (e) {
