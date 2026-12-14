@@ -4861,5 +4861,19 @@
 "Drive the knee up": "Tõsta põlv üles",
 "Push & pull": "Suru ja tõmba",
 "Clean & press": "Rebi ja suru",
-"Pull-up work": "Lõuatõmbetreening"
+"Pull-up work": "Lõuatõmbetreening",
+"HIIT {0}": "HIIT {0}",
+"⚡ HIIT {0}": "⚡ HIIT {0}",
+"HIIT {0} · up next": "HIIT {0} · järgmisena",
+"HIIT Cardio": "HIIT Kardio",
+"<0>{0}</0>HIIT workouts done": "<0>{0}</0>HIITi treeningut tehtud",
+"HIIT workouts done": "HIITi treeningut tehtud",
+"▶ Start HIIT": "▶ Alusta HIITi",
+"Your HIIT workouts": "Sinu HIITi treeningud",
+"HIIT Legs": "HIIT Jalad",
+"HIIT Upper": "HIIT Ülakeha",
+"HIIT Core": "HIIT Kere",
+"HIIT Total Body": "HIIT Kogu keha",
+"HIIT Max": "HIIT Max",
+"HIIT {0} – short, hard intervals, no equipment": "HIIT {0} – lühikesed, tugevad intervallid, ilma varustuseta"
 }

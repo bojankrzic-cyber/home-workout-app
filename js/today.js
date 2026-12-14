@@ -254,7 +254,7 @@
       return '<h3>Workout</h3><div class="sh-worlds">' +
         world('gym', '🏋️', 'Gym', 'today’s workout · pick one · build your own') +
         world('trail', '🌲', 'Trail', 'run · walk · hike · ride · any sport') +
-        '<button class="sh-world focusable w-rush" data-sgo="rush" data-p="{}"><span class="ico">⚡</span><b>Rush 25</b><small>25 min · all-out · no equipment</small></button></div>';
+        '<button class="sh-world focusable w-rush" data-sgo="rush" data-p="{}"><span class="ico">⚡</span><b>HIIT 25</b><small>25 min · all-out · no equipment</small></button></div>';
       function world(k, ico, name, sub) { return '<button class="sh-world focusable w-' + k + '" data-sheet="' + k + '"><span class="ico">' + ico + '</span><b>' + name + '</b><small>' + sub + '</small></button>'; }
     },
     trail: function () {

@@ -21,9 +21,9 @@ const path = require('path');
 
   await page.click('.main-nav [data-sheet="start"]'); await page.waitForTimeout(300);
   const worlds = await page.$$eval('.sh-world b', els => els.map(e => e.textContent));
-  ok(JSON.stringify(worlds) === JSON.stringify(['Gym', 'Trail', 'Rush 25']), 'Workout menu: ' + worlds);
+  ok(JSON.stringify(worlds) === JSON.stringify(['Gym', 'Trail', 'HIIT 25']), 'Workout menu: ' + worlds);
   await page.click('.sh-world.w-rush'); await page.waitForTimeout(400);
-  ok(await page.$('.hero-card') && /Rush 25/.test(await page.textContent('.topbar')), 'Rush hub opens');
+  ok(await page.$('.hero-card') && /HIIT 25/.test(await page.textContent('.topbar')), 'Rush hub opens');
   ok((await page.$$('.session-card')).length === 6, 'six Rush workouts');
 
   // nutrition: empty

@@ -629,7 +629,7 @@
     function b(go, ico, label) {
       return '<button class="btn sm ghost focusable' + ((GROUP[go] || [go]).indexOf(cur) >= 0 ? ' here' : '') + '" data-go="' + go + '"><i><svg viewBox="0 0 24 24">' + I[ico] + '</svg></i><span>' + label + '</span></button>';
     }
-    // Today · Nourish · Workout (centre: Gym, Trail, Rush 25) · Supplements · Me (profile + progress).
+    // Today · Nourish · Workout (centre: Gym, Trail, HIIT 25) · Supplements · Me (profile + progress).
     var wk = ['train', 'rush'].indexOf(cur) >= 0;
     return '<nav class="main-nav">' + b('home', 'today', 'Today') + b('nutrition', 'food', 'Nourish') +
       '<button class="btn sm focusable start-tab' + (wk ? ' here' : '') + '" data-sheet="start" aria-label="Workout"><i><svg viewBox="0 0 24 24">' + I.gym + '</svg></i><span>Workout</span></button>' +
@@ -960,7 +960,7 @@
   }
   var FOCUS_UI = ['noge', 'zadnjica', 'spodnji', 'prsa', 'hrbet', 'rame', 'roke', 'biceps', 'triceps', 'trup'];
   var STYLES_UI = [['gym', '🏋️ Gym'], ['bw', '🤸 Bodyweight'], ['kb', '🔔 Kettlebell'], ['hiit', '⚡ HIIT'], ['mix', '🔀 Mix']];
-  var STYLE_SUB = { gym: 'barbell, dumbbell and cable work with the equipment you own', bw: 'no equipment at all – push-ups, squats, lunges, bridges, core', kb: 'kettlebell-only sessions (needs a kettlebell in My equipment)', hiit: 'Rush 25 – short, hard intervals, no equipment', mix: 'combine styles and take turns' };
+  var STYLE_SUB = { gym: 'barbell, dumbbell and cable work with the equipment you own', bw: 'no equipment at all – push-ups, squats, lunges, bridges, core', kb: 'kettlebell-only sessions (needs a kettlebell in My equipment)', hiit: 'HIIT 25 – short, hard intervals, no equipment', mix: 'combine styles and take turns' };
   var STYLE_WORD = { gym: 'gym', bw: 'bodyweight', kb: 'kettlebell', hiit: 'HIIT', mix: 'mixed' };
   function styleWord(s) { return STYLE_WORD[s.style] || 'gym'; }
   SCREENS.settings = function () {
@@ -2230,15 +2230,15 @@
     }).join('');
     var done = state.log.filter(function (l) { return Program.RUSH_KEYS.indexOf(l.session) >= 0; }).length;
     root.innerHTML = '<div class="screen">' +
-      '<div class="topbar">' + brandMark() + '<span class="chip on">⚡ Rush 25</span><div class="spacer"></div>' + navBar() +
+      '<div class="topbar">' + brandMark() + '<span class="chip on">⚡ HIIT 25</span><div class="spacer"></div>' + navBar() +
       '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + avatar(state) + '<span class="who-name" translate="no">' + esc(state.name) + '</span></button></div>' +
-      '<div class="hero"><div class="hero-card"><div class="eyebrow">Rush 25 · up next</div><h1>' + esc(sess.name) + '</h1>' +
-      '<div class="meta"><div><b>25 min</b>duration</div><div><b>0</b>equipment</div><div><b>' + done + '</b>Rush workouts done</div></div>' +
+      '<div class="hero"><div class="hero-card"><div class="eyebrow">HIIT 25 · up next</div><h1>' + esc(sess.name) + '</h1>' +
+      '<div class="meta"><div><b>25 min</b>duration</div><div><b>0</b>equipment</div><div><b>' + done + '</b>HIIT workouts done</div></div>' +
       '<div class="hint">25 minutes, all-out: 3 cycles of 4 moves – 30 s on, two rounds each – then a 60 s max-out and a short stretch. Work hard, rest only when the clock says so.</div>' +
-      '<div class="actions"><button class="btn primary focusable" data-autofocus data-go="player" data-p=\'{"key":"' + next + '"}\'>▶ Start Rush</button>' +
+      '<div class="actions"><button class="btn primary focusable" data-autofocus data-go="player" data-p=\'{"key":"' + next + '"}\'>▶ Start HIIT</button>' +
       '<button class="btn focusable" data-go="preview" data-p=\'{"key":"' + next + '"}\'>📺 Preview</button>' +
       '<button class="btn ghost focusable" data-go="overview" data-p=\'{"key":"' + next + '"}\'>Details</button></div></div></div>' +
-      '<div class="section-title"><h2>Your Rush workouts</h2><span>6 workouts in rotation · no equipment, any room</span></div>' +
+      '<div class="section-title"><h2>Your HIIT workouts</h2><span>6 workouts in rotation · no equipment, any room</span></div>' +
       '<div class="row">' + cards + '</div></div>';
   };
 

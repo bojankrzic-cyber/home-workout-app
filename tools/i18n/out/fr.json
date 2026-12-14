@@ -4861,5 +4861,19 @@
 "Drive the knee up": "Monte le genou",
 "Push & pull": "Push & pull",
 "Clean & press": "Clean & press",
-"Pull-up work": "Travail de tractions"
+"Pull-up work": "Travail de tractions",
+"HIIT {0}": "HIIT {0}",
+"⚡ HIIT {0}": "⚡ HIIT {0}",
+"HIIT {0} · up next": "HIIT {0} · ensuite",
+"HIIT Cardio": "HIIT Cardio",
+"<0>{0}</0>HIIT workouts done": "<0>{0}</0>séances HIIT terminées",
+"HIIT workouts done": "séances HIIT terminées",
+"▶ Start HIIT": "▶ Lancer HIIT",
+"Your HIIT workouts": "Tes séances HIIT",
+"HIIT Legs": "HIIT Jambes",
+"HIIT Upper": "HIIT Haut du corps",
+"HIIT Core": "HIIT Gainage",
+"HIIT Total Body": "HIIT Corps entier",
+"HIIT Max": "HIIT Max",
+"HIIT {0} – short, hard intervals, no equipment": "HIIT {0} – intervalles courts et intenses, sans matériel"
 }

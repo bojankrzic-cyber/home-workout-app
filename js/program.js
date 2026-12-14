@@ -230,17 +230,17 @@
     };
   }
   var STRETCH = ['hip_flexor', 'hamstring_floor'];
-  SESSIONS.RUSH1 = rushSession('Rush Cardio', '25 min · all-out intervals, heart rate up', ['high_knees', 'jumping_jack', 'butt_kicks', 'bw_squat'],
+  SESSIONS.RUSH1 = rushSession('HIIT Cardio', '25 min · all-out intervals, heart rate up', ['high_knees', 'jumping_jack', 'butt_kicks', 'bw_squat'],
     [['burpee', 'star_jump', 'mountain_climber', 'tuck_jump'], ['squat_thrust', 'skater_hops', 'jump_squat', 'fast_feet'], ['tuck_jump', 'shadow_boxing', 'burpee', 'mountain_climber']], 'burpee', STRETCH);
-  SESSIONS.RUSH2 = rushSession('Rush Legs', '25 min · squats, lunges and jumps', ['jumping_jack', 'bw_squat', 'glute_bridge', 'bw_lunge'],
+  SESSIONS.RUSH2 = rushSession('HIIT Legs', '25 min · squats, lunges and jumps', ['jumping_jack', 'bw_squat', 'glute_bridge', 'bw_lunge'],
     [['bw_squat', 'lunge_jump', 'jump_squat', 'glute_bridge'], ['tuck_jump', 'wall_sit', 'lunge_knee_drive', 'skater_hops'], ['lunge_jump', 'jump_squat', 'bw_squat', 'high_knees']], 'lunge_jump', STRETCH);
-  SESSIONS.RUSH3 = rushSession('Rush Upper', '25 min · push-ups, pikes and planks', ['jumping_jack', 'mountain_climber', 'knee_pushup', 'superman'],
+  SESSIONS.RUSH3 = rushSession('HIIT Upper', '25 min · push-ups, pikes and planks', ['jumping_jack', 'mountain_climber', 'knee_pushup', 'superman'],
     [['pushup', 'shoulder_taps', 'pike_pushup', 'plank'], ['squat_thrust', 'knee_pushup', 'superman', 'plyo_pushup'], ['pike_pushup', 'inchworm', 'prone_y_raise', 'shoulder_taps']], 'pushup', STRETCH);
-  SESSIONS.RUSH4 = rushSession('Rush Core', '25 min · abs, back and planks', ['jumping_jack', 'bird_dog', 'dead_bug', 'glute_bridge'],
+  SESSIONS.RUSH4 = rushSession('HIIT Core', '25 min · abs, back and planks', ['jumping_jack', 'bird_dog', 'dead_bug', 'glute_bridge'],
     [['plank', 'mountain_climber', 'flutter_kicks', 'superman'], ['shoulder_taps', 'dead_bug', 'hollow_hold', 'flutter_kicks'], ['hollow_hold', 'mountain_climber', 'bird_dog', 'plank']], 'mountain_climber', ['hamstring_floor', 'hip_flexor']);
-  SESSIONS.RUSH5 = rushSession('Rush Total Body', '25 min · legs, push, core and cardio mixed', ['high_knees', 'jumping_jack', 'bw_squat', 'knee_pushup'],
+  SESSIONS.RUSH5 = rushSession('HIIT Total Body', '25 min · legs, push, core and cardio mixed', ['high_knees', 'jumping_jack', 'bw_squat', 'knee_pushup'],
     [['lunge_jump', 'pushup', 'mountain_climber', 'fast_feet'], ['squat_thrust', 'bw_squat', 'shoulder_taps', 'tuck_jump'], ['pushup', 'star_jump', 'flutter_kicks', 'burpee']], 'burpee', STRETCH);
-  SESSIONS.RUSH6 = rushSession('Rush Max', '25 min · the hardest one – every move all-out', ['jumping_jack', 'jump_squat', 'mountain_climber', 'butt_kicks'],
+  SESSIONS.RUSH6 = rushSession('HIIT Max', '25 min · the hardest one – every move all-out', ['jumping_jack', 'jump_squat', 'mountain_climber', 'butt_kicks'],
     [['burpee', 'tuck_jump', 'plyo_pushup', 'mountain_climber'], ['lunge_jump', 'burpee', 'squat_thrust', 'hollow_hold'], ['tuck_jump', 'burpee', 'skater_hops', 'jump_squat']], 'burpee', STRETCH);
   var RUSH_KEYS = ['RUSH1', 'RUSH2', 'RUSH3', 'RUSH4', 'RUSH5', 'RUSH6'];
   function nextRushKey(state) {
