@@ -959,8 +959,9 @@
       '<div><b>' + (last ? last.kg : (state.settings.weight || '–')) + '</b><span>kg now</span></div></div></button>';
   }
   var FOCUS_UI = ['noge', 'zadnjica', 'spodnji', 'prsa', 'hrbet', 'rame', 'roke', 'biceps', 'triceps', 'trup'];
-  var STYLES_UI = [['gym', '🏋️ Gym'], ['bw', '🤸 Bodyweight'], ['kb', '🔔 Kettlebell'], ['hiit', '⚡ HIIT'], ['mix', '🔀 Mix']];
-  var STYLE_SUB = { gym: 'barbell, dumbbell and cable work with the equipment you own', bw: 'no equipment at all – push-ups, squats, lunges, bridges, core', kb: 'kettlebell-only sessions (needs a kettlebell in My equipment)', hiit: 'HIIT 25 – short, hard intervals, no equipment', mix: 'combine styles and take turns' };
+  var STYLES_UI = [['gym', '🏋️ Gym'], ['bw', '🤸 Bodyweight'], ['kb', '🔔 Kettlebell'], ['hiit', '⚡ HIIT']];
+  function stylesOf(s) { return s.style === 'mix' ? (s.mixOf || ['gym', 'kb']).slice() : [s.style || 'gym']; }
+  var STYLE_SUB = { gym: 'barbell, dumbbell and cable work with the equipment you own', bw: 'no equipment at all – push-ups, squats, lunges, bridges, core', kb: 'kettlebell-only sessions (needs a kettlebell in My equipment)', hiit: 'HIIT 25 – short, hard intervals, no equipment', mix: 'tap one or more – the chosen styles take turns through the week' };
   var STYLE_WORD = { gym: 'gym', bw: 'bodyweight', kb: 'kettlebell', hiit: 'HIIT', mix: 'mixed' };
   function styleWord(s) { return STYLE_WORD[s.style] || 'gym'; }
   SCREENS.settings = function () {
@@ -970,10 +971,10 @@
     function opt(key, val, label) {
       return '<button class="chip focusable' + (s[key] === val ? ' on' : '') + '" data-set="' + key + '" data-val=\'' + JSON.stringify(val) + '\'>' + label + '</button>';
     }
-    function mixChips() {
-      var cur = s.mixOf || ['gym', 'kb'];
-      return STYLES_UI.filter(function (x) { return x[0] !== 'mix'; }).map(function (x) {
-        return '<button class="chip focusable' + (cur.indexOf(x[0]) >= 0 ? ' on' : '') + '" data-mix="' + x[0] + '">' + x[1] + '</button>';
+    function styleChips() {   // several can be on at once: they take turns through the week
+      var cur = stylesOf(s);
+      return STYLES_UI.map(function (x) {
+        return '<button class="chip focusable' + (cur.indexOf(x[0]) >= 0 ? ' on' : '') + '" data-style="' + x[0] + '">' + x[1] + '</button>';
       }).join('');
     }
     function focusChips() {
@@ -1011,8 +1012,7 @@
         link('🗓️', 'My supplement routine', hasRoutine ? (s.routine.length + ' in your routine') : 'pick from Nature’s Finest or add your own', 'routine')) +
       group('Training',
         link('🏋️', 'My equipment', pl(nEq, NAP) + ' · ' + pl(unlocked(s.equipment || []), VAJ), 'equipment') +
-        row('🎛️', 'Workout style', STYLE_SUB[s.style] || '', STYLES_UI.map(function (x) { return opt('style', x[0], x[1]); }).join(''), 'set-wrap') +
-        (s.style === 'mix' ? row('🔀', 'Mix of', 'pick two or more – they take turns through the week', mixChips(), 'set-wrap') : '') +
+        row('🎛️', 'Workout style', stylesOf(s).length > 1 ? STYLE_SUB.mix : (STYLE_SUB[s.style] || ''), styleChips(), 'set-wrap') +
         row('📅', 'Workouts per week', weekSplit(s), [1, 2, 3, 4, 5, 6, 7].map(function (n) { return opt('days', n, n + '×'); }).join('')) +
         row('🏃', 'of them Trail', 'run, walk or ride outdoors – the rest are ' + styleWord(s) + ' workouts', weekRange(s.days).map(function (n) { return opt('trail', n, n + '×'); }).join('')) +
         row('📈', 'Level', '', opt('level', 'beg', 'Beginner') + opt('level', 'mid', 'Intermediate') + opt('level', 'adv', 'Advanced')) +
@@ -1039,11 +1039,13 @@
         refresh();
       };
     });
-    $$('[data-mix]').forEach(function (b) {
+    $$('[data-style]').forEach(function (b) {
       b.onclick = function () {
-        var cur = (s.mixOf || ['gym', 'kb']).slice(), k = b.getAttribute('data-mix'), i = cur.indexOf(k);
-        if (i >= 0) { if (cur.length > 2) cur.splice(i, 1); else return toast('Pick at least two'); } else cur.push(k);
-        s.mixOf = cur; Store.save(); refresh();
+        var cur = stylesOf(s), k = b.getAttribute('data-style'), i = cur.indexOf(k);
+        if (i >= 0) { if (cur.length > 1) cur.splice(i, 1); else return toast('Keep at least one style'); } else cur.push(k);
+        cur = STYLES_UI.map(function (x) { return x[0]; }).filter(function (x) { return cur.indexOf(x) >= 0; });   // fixed order
+        s.mixOf = cur; s.style = cur.length > 1 ? 'mix' : cur[0];
+        Store.save(); refresh();
       };
     });
     $$('[data-focus]').forEach(function (b) {

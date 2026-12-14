@@ -48,7 +48,7 @@ const path = require('path');
   await page.screenshot({ path: out + '/kb4-tgu.png' });
   // settings row
   await page.evaluate(() => window.__go('settings')); await page.waitForTimeout(400);
-  ok(await page.$('[data-set="style"][data-val=\'"kb"\'].on'), 'settings: Program style = Kettlebell');
+  ok(await page.$('[data-style="kb"].on'), 'settings: Program style = Kettlebell');
   // a profile without kettlebells gets the gym rotation and an equipment hint
   await page.evaluate(() => { const s = Store.active(); s.settings.equipment = s.settings.equipment.filter(k => k !== 'kb'); Store.save(); window.__go('train'); }); await page.waitForTimeout(500);
   ok(!/KB/.test(await page.evaluate(() => Program.plan(Store.active()).order.join(','))), 'no kettlebells → gym rotation');
