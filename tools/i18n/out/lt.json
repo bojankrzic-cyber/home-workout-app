@@ -4877,5 +4877,22 @@
 "HIIT Max": "HIIT Max",
 "HIIT {0} – short, hard intervals, no equipment": "HIIT {0} – trumpi, intensyvūs intervalai, be įrangos",
 "Keep at least one style": "Palik bent vieną stilių",
-"tap one or more – the chosen styles take turns through the week": "paspausk vieną ar kelis – pasirinkti stiliai keičia vienas kitą per savaitę"
+"tap one or more – the chosen styles take turns through the week": "paspausk vieną ar kelis – pasirinkti stiliai keičia vienas kitą per savaitę",
+"Fitness Race Simulation – Full": "Fitneso lenktynių simuliacija – pilna",
+"Fitness Race Simulation – Full · ~{0} min": "Fitneso lenktynių simuliacija – pilna · ~{0} min",
+"Fitness Race Simulation – Half": "Fitneso lenktynių simuliacija – pusė",
+"Fitness Race Simulation – Half · ~{0} min": "Fitneso lenktynių simuliacija – pusė · ~{0} min",
+"Fitness race": "Fitneso lenktynės",
+"Fitness race simulation done in": "Fitneso lenktynių simuliacija baigta per",
+"program, quick workouts, fitness race": "programa, greitos treniruotės, fitneso lenktynės",
+"🏁 Fitness race": "🏁 Fitneso lenktynės",
+"🏁 Fitness race – picked for your profile": "🏁 Fitneso lenktynės – parinkta pagal tavo profilį",
+"e.g. Finish my first fitness race under {0}": "pvz., Finišuoti pirmąsias fitneso lenktynes greičiau nei per {0}",
+"Fitness racing needs carbs for the intervals and protein for the strength work. Aim for about {0}–{1} g per kg of carbs on heavy days and {2}–{3} g per kg of protein.": "Fitneso lenktynėms reikia angliavandenių intervalams ir baltymų jėgos daliai. Taikyk į maždaug {0}–{1} g angliavandenių vienam kg sunkiomis dienomis ir {2}–{3} g baltymų vienam kg.",
+"Sweat rates are high in a fitness race. Drink regularly in the days before and include some salt in the last meal if it is hot.": "Fitneso lenktynių metu prakaituojama gausiai. Gerk reguliariai likus kelioms dienoms iki jų, o jei karšta, į paskutinį patiekalą įdėk šiek tiek druskos.",
+"Add-ons": "Papildai",
+"The GI ranks carbohydrate foods from {0} to {1} by how quickly they raise blood glucose (glucose = {2}).": "GI angliavandenių turintį maistą vertina nuo {0} iki {1} pagal tai, kaip greitai jis kelia gliukozės kiekį kraujyje (gliukozė = {2}).",
+"💪 Build muscle – picked for your profile": "💪 Auginti raumenis – parinkta pagal tavo profilį",
+"🔥 Lose fat – picked for your profile": "🔥 Degint riebalus – parinkta pagal tavo profilį",
+"🚴 Endurance – picked for your profile": "🚴 Ištvermė – parinkta pagal tavo profilį"
 }

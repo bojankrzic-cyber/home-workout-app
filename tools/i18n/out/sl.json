@@ -4877,5 +4877,22 @@
 "HIIT Max": "HIIT Max",
 "HIIT {0} – short, hard intervals, no equipment": "HIIT {0} – kratki, intenzivni intervali, brez opreme",
 "Keep at least one style": "Ohrani vsaj en slog",
-"tap one or more – the chosen styles take turns through the week": "tapni enega ali več – izbrani slogi se čez teden izmenjujejo"
+"tap one or more – the chosen styles take turns through the week": "tapni enega ali več – izbrani slogi se čez teden izmenjujejo",
+"Fitness Race Simulation – Full": "Simulacija fitnes tekme – celotna",
+"Fitness Race Simulation – Full · ~{0} min": "Simulacija fitnes tekme – celotna · ~{0} min",
+"Fitness Race Simulation – Half": "Simulacija fitnes tekme – polovična",
+"Fitness Race Simulation – Half · ~{0} min": "Simulacija fitnes tekme – polovična · ~{0} min",
+"Fitness race": "Fitnes tekma",
+"Fitness race simulation done in": "Simulacija fitnes tekme opravljena v",
+"program, quick workouts, fitness race": "program, hitri treningi, fitnes tekma",
+"🏁 Fitness race": "🏁 Fitnes tekma",
+"🏁 Fitness race – picked for your profile": "🏁 Fitnes tekma – izbrana za tvoj profil",
+"e.g. Finish my first fitness race under {0}": "npr. Končaj mojo prvo fitnes tekmo pod {0}",
+"Fitness racing needs carbs for the intervals and protein for the strength work. Aim for about {0}–{1} g per kg of carbs on heavy days and {2}–{3} g per kg of protein.": "Fitnes tekmovanje potrebuje ogljikove hidrate za intervale in beljakovine za delo za moč. Cilj: približno {0}–{1} g ogljikovih hidratov na kg v težkih dneh in {2}–{3} g beljakovin na kg.",
+"Sweat rates are high in a fitness race. Drink regularly in the days before and include some salt in the last meal if it is hot.": "Pri fitnes tekmi se zelo potiš. Pij redno že dneve prej, in če je vroče, v zadnji obrok dodaj malo soli.",
+"Add-ons": "Dodatki",
+"The GI ranks carbohydrate foods from {0} to {1} by how quickly they raise blood glucose (glucose = {2}).": "GI razvršča živila z ogljikovimi hidrati od {0} do {1} glede na to, kako hitro zvišajo sladkor v krvi (glukoza = {2}).",
+"💪 Build muscle – picked for your profile": "💪 Gradnja mišic – izbrano za tvoj profil",
+"🔥 Lose fat – picked for your profile": "🔥 Izguba maščobe – izbrano za tvoj profil",
+"🚴 Endurance – picked for your profile": "🚴 Vzdržljivost – izbrano za tvoj profil"
 }

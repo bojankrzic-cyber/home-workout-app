@@ -127,9 +127,9 @@
     b.push({ title: 'Stretch', items: [T('hip_flexor', 1, 40, 10)] });
     return b;
   }
-  SESSIONS.HX1 = { name: 'Hybrid Race Simulation – Full', short: '8 × (run + station) · for time', color: '#fcb900', race: true, blocks: hxRace(HX_STATIONS, 4) };
+  SESSIONS.HX1 = { name: 'Fitness Race Simulation – Full', short: '8 × (run + station) · for time', color: '#fcb900', race: true, blocks: hxRace(HX_STATIONS, 4) };
   SESSIONS.HX2 = {
-    name: 'Hybrid Race Simulation – Half', short: '4 × (run + station) · for time', color: '#fcb900', race: true,
+    name: 'Fitness Race Simulation – Half', short: '4 × (run + station) · for time', color: '#fcb900', race: true,
     blocks: hxRace([
       ['Ski machine', T('k_ski', 1, 150, 0)], ['Sled Push', T('bike_sled', 1, 90, 0)],
       ['Burpee Broad Jumps', S('burpee_bj', 1, [15, 15], 0)], ['Wall Balls', S('db_thruster', 1, [30, 30], 0)]

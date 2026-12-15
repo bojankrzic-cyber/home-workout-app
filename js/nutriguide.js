@@ -17,7 +17,7 @@
     { k: 'strength', ico: '🏋️', name: 'Get stronger' },
     { k: 'fatloss', ico: '🔥', name: 'Lose fat' },
     { k: 'endurance', ico: '🚴', name: 'Endurance' },
-    { k: 'hyrox', ico: '🏁', name: 'Hybrid race' }
+    { k: 'hyrox', ico: '🏁', name: 'Fitness race' }
   ];
   var BY_GOAL = {
     general: [
@@ -57,10 +57,10 @@
       ['Do not under-eat', 'Low energy availability makes you tired, ill and injured more often. If your training load goes up, your food has to as well.']
     ],
     hyrox: [
-      ['Mix of strength and engine', 'Hybrid racing needs carbs for the intervals and protein for the strength work. Aim for about 5–7 g per kg of carbs on heavy days and 1.6–1.8 g per kg of protein.'],
+      ['Mix of strength and engine', 'Fitness racing needs carbs for the intervals and protein for the strength work. Aim for about 5–7 g per kg of carbs on heavy days and 1.6–1.8 g per kg of protein.'],
       ['Practise your race-day fuel', 'Test your pre-race meal, drinks and any gels in hard training sessions. Your gut can be trained, so nothing new on race day.'],
       ['Eat 2–3 hours before, top up 30–60 minutes before', 'A familiar carb-based meal early, then something light and easy (banana, dates, a gel) shortly before the start.'],
-      ['Hydrate and add sodium', 'Sweat rates are high in a hybrid race. Drink regularly in the days before and include some salt in the last meal if it is hot.'],
+      ['Hydrate and add sodium', 'Sweat rates are high in a fitness race. Drink regularly in the days before and include some salt in the last meal if it is hot.'],
       ['Recover on purpose', 'Within a couple of hours after hard sessions: protein plus carbs and fluids, then sleep. That is what makes the next session good.']
     ]
   };

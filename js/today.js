@@ -216,7 +216,7 @@
         '<div class="t-body"><div class="t-when">' + it.ico + ' ' + esc(it.when) + (it.due && !it.done ? ' · now' : '') + '</div><b>' + esc(it.title) + '</b><span>' + esc(it.sub) + '</span></div></div>';
     };
     var lnk = function (go, ico, name, sub) { return '<button class="set-row set-link focusable" data-go="' + go + '"><span class="set-ico">' + ico + '</span><div class="set-lab"><b>' + name + '</b><small>' + sub + '</small></div><span class="set-chev">›</span></button>'; };
-    App.$('#app').innerHTML = '<div class="screen supp-screen"><div class="topbar"><h1>Routine</h1><div class="spacer"></div>' + U.navBar() + '</div>' +
+    App.$('#app').innerHTML = '<div class="screen supp-screen"><div class="topbar"><h1>Add-ons</h1><div class="spacer"></div>' + U.navBar() + '</div>' +
       (window.Health && Health.todayCard ? Health.todayCard(s) : '') +
       (supp.length ? '<div class="section-title"><h2>Today</h2><span>' + (supp.length - left.length) + ' of ' + supp.length + ' taken</span></div><div class="t-list">' + supp.map(row).join('') +
         (left.length > 1 ? '<button class="btn sm focusable hm-all" data-take-all>✓ Took all (' + left.length + ')</button>' : '') + '</div>'
@@ -267,7 +267,7 @@
       var s = st(), key = Program.nextSessionKey(s), sess = Program.build(s, key);
       return head('🏋️ Gym', 'Guided workouts on your equipment') + '<div class="sh-list">' +
         line('player', { key: key }, '▶', 'Today’s workout', sess.name + ' · ~' + Program.estimateMin(sess) + ' min', true) +
-        line('train', {}, '📋', 'Choose a workout', 'program, quick workouts, hybrid race') +
+        line('train', {}, '📋', 'Choose a workout', 'program, quick workouts, fitness race') +
         line('builder', {}, '＋', 'Build your own', 'focus · type · duration') + line('library', {}, '📚', 'Exercise library', 'technique, muscles, train one exercise') + '</div>';
     },
     health: function () {

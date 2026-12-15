@@ -4877,5 +4877,22 @@
 "HIIT Max": "HIIT Max",
 "HIIT {0} – short, hard intervals, no equipment": "HIIT {0} – kurze, harte Intervalle, ohne Equipment",
 "Keep at least one style": "Behalte mindestens einen Stil",
-"tap one or more – the chosen styles take turns through the week": "tippe einen oder mehrere an – die gewählten Stile wechseln sich über die Woche ab"
+"tap one or more – the chosen styles take turns through the week": "tippe einen oder mehrere an – die gewählten Stile wechseln sich über die Woche ab",
+"Fitness Race Simulation – Full": "Fitness-Race-Simulation – Voll",
+"Fitness Race Simulation – Full · ~{0} min": "Fitness-Race-Simulation – Voll · ~{0} Min.",
+"Fitness Race Simulation – Half": "Fitness-Race-Simulation – Halb",
+"Fitness Race Simulation – Half · ~{0} min": "Fitness-Race-Simulation – Halb · ~{0} Min.",
+"Fitness race": "Fitness Race",
+"Fitness race simulation done in": "Fitness-Race-Simulation geschafft in",
+"program, quick workouts, fitness race": "Programm, Kurzworkouts, Fitness Race",
+"🏁 Fitness race": "🏁 Fitness Race",
+"🏁 Fitness race – picked for your profile": "🏁 Fitness Race – für dein Profil ausgewählt",
+"e.g. Finish my first fitness race under {0}": "z. B. Mein erstes Fitness Race unter {0} finishen",
+"Fitness racing needs carbs for the intervals and protein for the strength work. Aim for about {0}–{1} g per kg of carbs on heavy days and {2}–{3} g per kg of protein.": "Fitness Racing braucht Kohlenhydrate für die Intervalle und Protein für die Kraftarbeit. Plane an harten Tagen etwa {0}–{1} g Kohlenhydrate pro kg und {2}–{3} g Protein pro kg ein.",
+"Sweat rates are high in a fitness race. Drink regularly in the days before and include some salt in the last meal if it is hot.": "Bei einem Fitness Race schwitzt du viel. Trink in den Tagen davor regelmäßig und gib bei Hitze etwas Salz in die letzte Mahlzeit.",
+"Add-ons": "Zusätze",
+"The GI ranks carbohydrate foods from {0} to {1} by how quickly they raise blood glucose (glucose = {2}).": "Der GI ordnet kohlenhydrathaltige Lebensmittel von {0} bis {1} danach, wie schnell sie den Blutzucker steigen lassen (Glukose = {2}).",
+"💪 Build muscle – picked for your profile": "💪 Muskeln aufbauen – für dein Profil ausgewählt",
+"🔥 Lose fat – picked for your profile": "🔥 Fett verlieren – für dein Profil ausgewählt",
+"🚴 Endurance – picked for your profile": "🚴 Ausdauer – für dein Profil ausgewählt"
 }

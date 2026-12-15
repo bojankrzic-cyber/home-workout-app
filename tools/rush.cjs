@@ -16,7 +16,7 @@ const path = require('path');
   await page.evaluate(() => window.__go('home')); await page.waitForTimeout(400);
 
   const nav = await page.$$eval('.main-nav > .btn', els => els.map(e => e.querySelector('span').textContent));
-  ok(JSON.stringify(nav) === JSON.stringify(['Today', 'Nourish', 'Workout', 'Routine', 'Me']), 'nav order: ' + nav);
+  ok(JSON.stringify(nav) === JSON.stringify(['Today', 'Nourish', 'Workout', 'Add-ons', 'Me']), 'nav order: ' + nav);
   ok(await page.evaluate(() => document.querySelectorAll('.main-nav > .btn')[2].classList.contains('start-tab')), 'Workout is the centre button');
 
   await page.click('.main-nav [data-sheet="start"]'); await page.waitForTimeout(300);

@@ -4877,5 +4877,22 @@
 "HIIT Max": "HIIT Max",
 "HIIT {0} – short, hard intervals, no equipment": "HIIT {0} – krótkie, mocne interwały, bez sprzętu",
 "Keep at least one style": "Zostaw co najmniej jeden styl",
-"tap one or more – the chosen styles take turns through the week": "dotknij jednego lub kilku – wybrane style zmieniają się w ciągu tygodnia"
+"tap one or more – the chosen styles take turns through the week": "dotknij jednego lub kilku – wybrane style zmieniają się w ciągu tygodnia",
+"Fitness Race Simulation – Full": "Symulacja wyścigu fitness – pełna",
+"Fitness Race Simulation – Full · ~{0} min": "Symulacja wyścigu fitness – pełna · ~{0} min",
+"Fitness Race Simulation – Half": "Symulacja wyścigu fitness – połowa",
+"Fitness Race Simulation – Half · ~{0} min": "Symulacja wyścigu fitness – połowa · ~{0} min",
+"Fitness race": "Wyścig fitness",
+"Fitness race simulation done in": "Symulacja wyścigu fitness ukończona w",
+"program, quick workouts, fitness race": "program, szybkie treningi, wyścig fitness",
+"🏁 Fitness race": "🏁 Wyścig fitness",
+"🏁 Fitness race – picked for your profile": "🏁 Wyścig fitness – wybrane dla Twojego profilu",
+"e.g. Finish my first fitness race under {0}": "np. Ukończyć mój pierwszy wyścig fitness poniżej {0}",
+"Fitness racing needs carbs for the intervals and protein for the strength work. Aim for about {0}–{1} g per kg of carbs on heavy days and {2}–{3} g per kg of protein.": "Fitness racing wymaga węglowodanów na interwały i białka na pracę siłową. Celuj w około {0}–{1} g węglowodanów na kg w ciężkie dni i {2}–{3} g białka na kg.",
+"Sweat rates are high in a fitness race. Drink regularly in the days before and include some salt in the last meal if it is hot.": "W wyścigu fitness poci się mocno. Pij regularnie w dniach przed startem, a jeśli jest gorąco, dodaj trochę soli do ostatniego posiłku.",
+"Add-ons": "Suplementy",
+"The GI ranks carbohydrate foods from {0} to {1} by how quickly they raise blood glucose (glucose = {2}).": "IG ocenia produkty bogate w węglowodany od {0} do {1} według tego, jak szybko podnoszą poziom glukozy we krwi (glukoza = {2}).",
+"💪 Build muscle – picked for your profile": "💪 Buduj mięśnie – wybrane dla Twojego profilu",
+"🔥 Lose fat – picked for your profile": "🔥 Spalaj tłuszcz – wybrane dla Twojego profilu",
+"🚴 Endurance – picked for your profile": "🚴 Wytrzymałość – wybrane dla Twojego profilu"
 }

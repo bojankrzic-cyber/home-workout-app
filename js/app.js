@@ -633,7 +633,7 @@
     var wk = ['train', 'rush'].indexOf(cur) >= 0;
     return '<nav class="main-nav">' + b('home', 'today', 'Today') + b('nutrition', 'food', 'Nourish') +
       '<button class="btn sm focusable start-tab' + (wk ? ' here' : '') + '" data-sheet="start" aria-label="Workout"><i><svg viewBox="0 0 24 24">' + I.gym + '</svg></i><span>Workout</span></button>' +
-      b('supplements', 'supp', 'Routine') + b('settings', 'me', 'Me') + '</nav>';
+      b('supplements', 'supp', 'Add-ons') + b('settings', 'me', 'Me') + '</nav>';
   }
   function hookHtml(where) {
     return App.hooks[where].map(function (f) { try { return f() || ''; } catch (e) { console.error(e); return ''; } }).join('');
@@ -708,7 +708,7 @@
         return '<div class="session-card focusable quick' + (qp ? ' photo-card' : '') + '" tabindex="0" data-quick="' + i + '"' + cardBg(qp) + '><div class="tag" style="color:' + q.color + '">' + q.tag + '</div><h3>' + esc(qn) + '</h3><p>' + esc(q.sub) + '</p></div>';
       }).join('') + '<div class="session-card focusable quick" tabindex="0" data-go="builder"><div class="tag">CUSTOM</div><h3>＋ Build your own</h3><p>strength / cardio / mixed · focus · duration</p></div></div>' +
       kbSection() +
-      '<div class="section-title"><h2>🏁 Hybrid race</h2><span>race simulation on your equipment – for time, with splits</span></div>' +
+      '<div class="section-title"><h2>🏁 Fitness race</h2><span>race simulation on your equipment – for time, with splits</span></div>' +
       '<div class="row">' + Program.HX_KEYS.map(function (k) {
         var hs = Program.SESSIONS[k];
         return '<div class="session-card hx focusable photo-card" tabindex="0" data-go="overview" data-p=\'{"key":"' + k + '"}\'' + cardBg(photo(['kb_swing', 'row_hiit', 'kb_deadlift'][Program.HX_KEYS.indexOf(k)])) + '><div class="tag">' + (hs.race ? 'FOR TIME' : 'WORKOUT') + '</div><h3>' + esc(hs.name) + '</h3><p>' + esc(hs.short) + '</p></div>';
@@ -1645,12 +1645,12 @@
       el.classList.add('done');
       $('#wHome').onclick = function () { resetTo(window.__HOME || 'home'); };
       if ($('#wShare')) $('#wShare').onclick = function () {
-        App.share({ kind: race ? 'race' : 'workout', eyebrow: race ? 'Hybrid race' : 'Workout complete', title: race ? fmt(total) : sess.name.split(' – ')[0],
+        App.share({ kind: race ? 'race' : 'workout', eyebrow: race ? 'Fitness race' : 'Workout complete', title: race ? fmt(total) : sess.name.split(' – ')[0],
           subtitle: race ? sess.name : (sess.name.split(' – ')[1] || '') + (sess.name.indexOf(' – ') > 0 ? ' · ' : '') + new Date().toLocaleDateString((window.I18N && I18N.locale || 'en-GB'), { weekday: 'short', day: 'numeric', month: 'short' }),
           stats: [[fmt(total), 'time'], [logged.length, 'sets'], vol ? [Math.round(vol).toLocaleString((window.I18N && I18N.locale || 'en-GB')) + ' kg', 'lifted'] : [reps, 'reps']],
           badge: prs.length ? '🏆 ' + prs.length + (prs.length === 1 ? ' personal best' : ' personal bests') : '',
-          caption: (race ? 'Hybrid race simulation done in ' + fmt(total) : sess.name + ' done – ' + logged.length + ' sets in ' + fmt(total)) + ' 💪' + (prs.length ? ' New personal best!' : ''),
-          tags: ['#Rutina', '#NaturesFinest', race ? '#hybridrace' : '#homeworkout'] });
+          caption: (race ? 'Fitness race simulation done in ' + fmt(total) : sess.name + ' done – ' + logged.length + ' sets in ' + fmt(total)) + ' 💪' + (prs.length ? ' New personal best!' : ''),
+          tags: ['#Rutina', '#NaturesFinest', race ? '#fitnessrace' : '#homeworkout'] });
       };
       $('#wHome').focus();
       activeSession.confirmExit = null;
@@ -1791,7 +1791,7 @@
     { k: 'strength', ico: '🏋️', name: 'Get stronger', sub: 'Heavier main lifts · 3–6 reps, longer rest' },
     { k: 'fatloss', ico: '🔥', name: 'Lose fat', sub: 'Shorter rest · extra intervals' },
     { k: 'endurance', ico: '🚴', name: 'Endurance', sub: 'Higher reps · longer cardio' },
-    { k: 'hyrox', ico: '🏁', name: 'Hybrid race', sub: 'Race-pace conditioning · stations' },
+    { k: 'hyrox', ico: '🏁', name: 'Fitness race', sub: 'Race-pace conditioning · stations' },
     { k: 'general', ico: '🌿', name: 'Stay fit & healthy', sub: 'Balanced strength + cardio' }
   ];
   var GOAL_BY = {}; GOALS.forEach(function (g) { GOAL_BY[g.k] = g; });
@@ -1873,7 +1873,7 @@
     var goalPanel = '<div class="panel"><h3>Your goal</h3><div class="hint">Shapes your program: reps, rest, sets and cardio.</div>' + goalTiles +
       (d.more ? '<div class="pgrid">' + num('targetWeight', 'Target weight', 'kg', 0.5) +
         '<div class="pfield"><div class="k">Target date' + (d.goal === 'hyrox' ? ' (race day)' : '') + '</div><input class="field focusable" type="date" id="pDate" data-fid="pe-date" value="' + esc(d.targetDate || '') + '"></div></div>' +
-        '<div class="opt-row"><div class="k">My why</div><input class="field focusable wide" id="pWhy" data-fid="pe-why" maxlength="80" placeholder="e.g. Finish my first hybrid race under 1:30" value="' + esc(d.why) + '"></div>' : '') + '</div>';
+        '<div class="opt-row"><div class="k">My why</div><input class="field focusable wide" id="pWhy" data-fid="pe-why" maxlength="80" placeholder="e.g. Finish my first fitness race under 1:30" value="' + esc(d.why) + '"></div>' : '') + '</div>';
 
     var planPanel = '<div class="panel"><h3>Training plan</h3><div class="hint">Level, body parts and session length shape every workout. Starting weights are estimated from your sex, age, body weight and level (fill in “About you”).</div>' +
       '<div class="opt-row"><div class="k">Level</div>' + chip('level', 'beg', 'Beginner') + chip('level', 'mid', 'Intermediate') + chip('level', 'adv', 'Advanced') + '</div>' +
@@ -2084,7 +2084,7 @@
       '<button class="btn focusable" id="bPrev" data-fid="b-prev">📺 Preview</button>' +
       '<button class="btn primary focusable" id="bGo" data-fid="b-go">▶ Start</button></div>' +
       '<div class="panel builder">' +
-      '<div class="opt-row"><div class="k">Type</div>' + chip('type', 'moc', 'Strength', o.type === 'moc') + chip('type', 'kardio', 'Cardio', o.type === 'kardio') + chip('type', 'mix', 'Strength + cardio', o.type === 'mix') + chip('type', 'hyrox', 'Hybrid race', o.type === 'hyrox') + '</div>';
+      '<div class="opt-row"><div class="k">Type</div>' + chip('type', 'moc', 'Strength', o.type === 'moc') + chip('type', 'kardio', 'Cardio', o.type === 'kardio') + chip('type', 'mix', 'Strength + cardio', o.type === 'mix') + chip('type', 'hyrox', 'Fitness race', o.type === 'hyrox') + '</div>';
     if (o.type === 'hyrox') {
       html += '<div class="opt-row"><div class="k">Format</div>' + chip('format', 'full', 'Full simulation (8 stations)', o.format === 'full') +
         chip('format', 'half', 'Half (4 stations)', (o.format || 'half') === 'half') + chip('format', 'stations', 'Station training', o.format === 'stations') + '</div>' +

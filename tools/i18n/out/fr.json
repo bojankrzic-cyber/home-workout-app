@@ -4877,5 +4877,22 @@
 "HIIT Max": "HIIT Max",
 "HIIT {0} – short, hard intervals, no equipment": "HIIT {0} – intervalles courts et intenses, sans matériel",
 "Keep at least one style": "Garde au moins un style",
-"tap one or more – the chosen styles take turns through the week": "touche un ou plusieurs styles – les styles choisis se relaient au fil de la semaine"
+"tap one or more – the chosen styles take turns through the week": "touche un ou plusieurs styles – les styles choisis se relaient au fil de la semaine",
+"Fitness Race Simulation – Full": "Simulation de course fitness – complète",
+"Fitness Race Simulation – Full · ~{0} min": "Simulation de course fitness – complète · ~{0} min",
+"Fitness Race Simulation – Half": "Simulation de course fitness – demi",
+"Fitness Race Simulation – Half · ~{0} min": "Simulation de course fitness – demi · ~{0} min",
+"Fitness race": "Course fitness",
+"Fitness race simulation done in": "Simulation de course fitness terminée en",
+"program, quick workouts, fitness race": "programme, séances rapides, course fitness",
+"🏁 Fitness race": "🏁 Course fitness",
+"🏁 Fitness race – picked for your profile": "🏁 Course fitness – choisie pour ton profil",
+"e.g. Finish my first fitness race under {0}": "ex. Terminer ma première course fitness en moins de {0}",
+"Fitness racing needs carbs for the intervals and protein for the strength work. Aim for about {0}–{1} g per kg of carbs on heavy days and {2}–{3} g per kg of protein.": "Le fitness racing demande des glucides pour les intervalles et des protéines pour le travail de force. Vise environ {0}–{1} g de glucides par kg les jours intenses et {2}–{3} g de protéines par kg.",
+"Sweat rates are high in a fitness race. Drink regularly in the days before and include some salt in the last meal if it is hot.": "On transpire beaucoup lors d'une course fitness. Bois régulièrement les jours précédents et ajoute un peu de sel au dernier repas s'il fait chaud.",
+"Add-ons": "Compléments",
+"The GI ranks carbohydrate foods from {0} to {1} by how quickly they raise blood glucose (glucose = {2}).": "L'IG classe les aliments glucidiques de {0} à {1} selon la vitesse à laquelle ils font monter la glycémie (glucose = {2}).",
+"💪 Build muscle – picked for your profile": "💪 Prendre du muscle – choisi pour ton profil",
+"🔥 Lose fat – picked for your profile": "🔥 Perdre du gras – choisi pour ton profil",
+"🚴 Endurance – picked for your profile": "🚴 Endurance – choisie pour ton profil"
 }

@@ -2259,7 +2259,7 @@
     spodnji: { name: 'Lower body', icon: '🦿' },
     trup: { name: 'Core', icon: '🎯' },
     kardio: { name: 'Cardio', icon: '❤️' },
-    hyrox: { name: 'Hybrid race', icon: '🏁' },
+    hyrox: { name: 'Fitness race', icon: '🏁' },
     mobilnost: { name: 'Mobility', icon: '🧘' }
   };
   var GROUPS = {
