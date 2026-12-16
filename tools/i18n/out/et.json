@@ -4894,5 +4894,8 @@
 "The GI ranks carbohydrate foods from {0} to {1} by how quickly they raise blood glucose (glucose = {2}).": "GI järjestab süsivesikuterikkad toidud skaalal {0} kuni {1} selle järgi, kui kiiresti nad vere glükoosisisaldust tõstavad (glükoos = {2}).",
 "💪 Build muscle – picked for your profile": "💪 Lihaste kasv – valitud sinu profiili järgi",
 "🔥 Lose fat – picked for your profile": "🔥 Rasva põletus – valitud sinu profiili järgi",
-"🚴 Endurance – picked for your profile": "🚴 Vastupidavus – valitud sinu profiili järgi"
+"🚴 Endurance – picked for your profile": "🚴 Vastupidavus – valitud sinu profiili järgi",
+"During the day": "Päeva jooksul",
+"now": "nüüd",
+"{0} supplements left": "{0} toidulisandit jäänud"
 }

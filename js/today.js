@@ -43,7 +43,7 @@
       if (!training && (slot === 'pre' || slot === 'post')) slot = 'midday';     // rest day: no training to anchor it to
       var sl = SLOT[slot] || SLOT.morning;
       items.push({ key: 's:' + r.id, kind: 'supp', order: sl.i * 10 + (slot === 'pre' ? 3 : slot === 'post' ? 7 : 0), ico: sl.ico, when: sl.name,
-        title: r.name, sub: r.dose || '', done: !!taken[r.id], id: r.id, due: sl.at != null && now.getHours() >= sl.at });
+        title: r.name, sub: r.dose || '', done: !!taken[r.id], id: r.id, slot: slot, due: sl.at != null && now.getHours() >= sl.at });
     });
     var key = Program.nextSessionKey(s), sess = Program.build(s, key), ex = 0;
     sess.blocks.forEach(function (b) { ex += b.items.length; });
@@ -102,15 +102,6 @@
     var t = N.targets(s.settings, plan.training), tot = N.total(N.entries(s, ymd()));
     return { t: t, tot: tot, done: !!(t && tot.kcal >= t.kcal * 0.7) };
   }
-  function nourishCard(s, nr) {
-    if (!nr) return '';
-    var t = nr.t, tot = nr.tot;
-    if (!t) return '<button class="hm-card focusable" data-go="nutrition"><span class="hm-ico">🍎</span><div class="hm-body"><b>Nourish</b><small>Set up your daily targets</small></div><span class="set-chev">›</span></button>';
-    var kp = Math.min(100, Math.round(tot.kcal / t.kcal * 100)), pp = Math.min(100, Math.round(tot.p / t.p * 100));
-    return '<div class="hm-card hm-nr' + (nr.done ? ' done' : '') + '"><div class="hm-top"><span class="hm-ico">🍎</span><div class="hm-body"><b>Meals</b><small>' + (tot.kcal ? Math.round(tot.kcal) + ' of ' + t.kcal + ' kcal' : 'Nothing logged yet – ' + t.kcal + ' kcal today') + '</small></div>' +
-      '<button class="btn sm primary focusable" data-go="nutrition">＋ Add meal</button></div>' +
-      '<div class="hm-bars"><div><span>Calories</span><i><b style="width:' + kp + '%"></b></i></div><div><span>Protein ' + Math.round(tot.p) + ' / ' + t.p + ' g</span><i class="pr"><b style="width:' + pp + '%"></b></i></div></div></div>';
-  }
   // the one thing to do next: a supplement that is due, then today's workout, then the meals, then what comes later
   function nextUp(s, plan, nr, doneN, totalN) {
     var hour = new Date().getHours(), left = plan.items.filter(function (i) { return !i.done; });
@@ -121,7 +112,7 @@
     };
     if (!totalN) return '';
     if (doneN >= totalN) return '<div class="hm-next all"><div class="nu-lab">All done</div><div class="nu-main"><span class="nu-ico">🎉</span><div class="nu-t"><b>All done for today</b><small>Enjoy the rest of your day</small></div></div></div>';
-    if (dueSupp) return card('', 'Next up', dueSupp.ico, esc(dueSupp.title), esc((dueSupp.sub ? dueSupp.sub + ' · ' : '') + dueSupp.when), '<button class="btn primary focusable" data-take="' + dueSupp.id + '">✓ Done</button>');
+    if (dueSupp) return card('', 'Next up', dueSupp.ico, esc(dueSupp.title), (dueSupp.sub ? '<span>' + esc(dueSupp.sub) + '</span> · ' : '') + '<span>' + esc(dueSupp.when) + '</span>', '<button class="btn primary focusable" data-take="' + dueSupp.id + '">✓ Done</button>');
     if (work && hour >= 5) return card('', 'Next up', work.ico, esc(work.title), esc(work.sub), '<button class="btn primary focusable" data-go="' + work.go + '" data-p=\'' + JSON.stringify(work.p) + '\'>' + work.cta + '</button>');
     if (nr && nr.t && !nr.done && hour >= 11) return card('', 'Next up', '🍎', 'Log your meals', Math.round(nr.tot.kcal) + ' of ' + nr.t.kcal + ' kcal so far', '<button class="btn primary focusable" data-go="nutrition">＋ Add meal</button>');
     var later = left.filter(function (i) { return i.kind === 'supp'; })[0];
@@ -160,14 +151,6 @@
     var pct = n ? doneN / n : 0, C = 2 * Math.PI * 26;
     var rec = window.Sport && Sport.recording();
     var lastA = (s.activities || [])[0], lastW = s.log[s.log.length - 1];
-    var row = function (it) {
-      return '<div class="t-item' + (it.done ? ' done' : '') + (it.due && !it.done ? ' due' : '') + ' k-' + it.kind + '">' +
-        (it.kind === 'supp' ? '<button class="t-check focusable" data-take="' + it.id + '" aria-label="' + (it.done ? 'Mark as not taken' : 'Mark as taken') + '">' + (it.done ? '✓' : '') + '</button>'
-          : '<span class="t-check' + (it.done ? '' : ' plain') + '">' + (it.done ? '✓' : it.ico) + '</span>') +
-        '<div class="t-body"><div class="t-when">' + (it.kind === 'supp' ? it.ico + ' ' : '') + esc(it.when) + (it.due && !it.done ? ' · now' : '') + '</div><b>' + esc(it.title) + '</b><span>' + esc(it.sub) + '</span></div>' +
-        (it.done ? '' : it.go ? '<button class="btn sm primary focusable" data-go="' + it.go + '" data-p=\'' + JSON.stringify(it.p) + '\'>' + it.cta + '</button>'
-          : it.sheet ? '<button class="btn sm focusable" data-sheet="' + it.sheet + '">' + it.cta + '</button>' : '') + '</div>';
-    };
     // this week: training days hit, from workouts + activities
     var now = new Date(), monday = new Date(now); monday.setHours(0, 0, 0, 0); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
     var days = '', active = 0;
@@ -181,6 +164,45 @@
       move = plan.items.filter(function (i) { return i.kind === 'workout' || i.kind === 'move'; }),
       weigh = plan.items.filter(function (i) { return i.kind === 'weight'; }),
       suppLeft = supp.filter(function (i) { return !i.done; });
+    // one chronological checklist: morning → during the day → workout → evening
+    var OWN = { pre: 1, post: 1, bed: 1 };   // slots worth naming inside their group
+    var supRow = function (i) {
+      return '<button class="dp-row hm-sup focusable' + (i.done ? ' done' : '') + (i.due && !i.done ? ' due' : '') + '" data-take="' + i.id + '" aria-label="' + (i.done ? 'Mark as not taken' : 'Mark as taken') + '"><i>' + (i.done ? '✓' : '') + '</i>' +
+        '<span class="dp-b"><b>' + esc(i.title) + '</b><small>' + (i.sub ? '<span>' + esc(i.sub) + '</span>' : '') + (i.sub && OWN[i.slot] ? ' · ' : '') + (OWN[i.slot] ? '<span>' + esc(i.when) + '</span>' : '') + '</small></span>' +
+        (i.due && !i.done ? '<em class="dp-now">now</em>' : '') + '</button>';
+    };
+    var actRow = function (it) {
+      return '<div class="dp-row t-item' + (it.done ? ' done' : '') + ' k-' + it.kind + '"><i class="dp-c">' + (it.done ? '✓' : '') + '</i>' +
+        '<div class="dp-b"><b>' + esc(it.title) + '</b><small>' + esc(it.sub) + '</small></div>' +
+        (it.done ? '' : it.go ? '<button class="btn sm primary focusable" data-go="' + it.go + '" data-p=\'' + JSON.stringify(it.p) + '\'>' + it.cta + '</button>'
+          : it.sheet ? '<button class="btn sm focusable" data-sheet="' + it.sheet + '">' + it.cta + '</button>' : '') + '</div>';
+    };
+    var setupRow = '<div class="dp-row t-item k-setup"><i class="dp-c plain">💊</i><div class="dp-b"><b>Add your supplements</b><small>pick from Nature’s Finest or add your own – I’ll remind you when to take them</small></div><button class="btn sm primary focusable" data-go="routine">Set up</button></div>';
+    var mealRow = function () {
+      if (!nr) return '';
+      var t = nr.t, tot = nr.tot;
+      if (!t) return '<button class="dp-row hm-card focusable" data-go="nutrition"><i class="dp-c plain">🍎</i><span class="dp-b"><b>Nourish</b><small>Set up your daily targets</small></span><span class="set-chev">›</span></button>';
+      var kp = Math.min(100, Math.round(tot.kcal / t.kcal * 100)), pp = Math.min(100, Math.round(tot.p / t.p * 100));
+      return '<div class="dp-row hm-nr' + (nr.done ? ' done' : '') + '"><i class="dp-c">' + (nr.done ? '✓' : '') + '</i><div class="dp-b"><b>Meals</b><small>' + (tot.kcal ? Math.round(tot.kcal) + ' of ' + t.kcal + ' kcal' : 'Nothing logged yet – ' + t.kcal + ' kcal today') + '</small>' +
+        '<div class="hm-bars"><div><span>Calories</span><i><b style="width:' + kp + '%"></b></i></div><div><span>Protein ' + Math.round(tot.p) + ' / ' + t.p + ' g</span><i class="pr"><b style="width:' + pp + '%"></b></i></div></div></div>' +
+        '<button class="btn sm' + (nr.done ? '' : ' primary') + ' focusable" data-go="nutrition">＋ Add meal</button></div>';
+    };
+    var inSlot = function (ks) { return supp.filter(function (i) { return ks.indexOf(i.slot) >= 0; }); };
+    var wk = move[0], sessionDay = wk && wk.order === 25;   // a workout or a trail day (a rest-day walk sits in "during the day")
+    var G = function (ico, name, rows, flags) { return { ico: ico, name: name, rows: rows.filter(Boolean), n: flags.length, d: flags.filter(Boolean).length }; };
+    var mo = inSlot(['morning']), mi = inSlot(['midday']), pr = inSlot(['pre']), po = inSlot(['post']), ev = inSlot(['evening', 'bed']);
+    var fl = function (a) { return a.map(function (i) { return i.done; }); };
+    var groups = [
+      G('☀️', 'Morning', weigh.map(actRow).concat(supp.length ? [] : [setupRow], mo.map(supRow)), fl(weigh).concat(fl(mo))),
+      G('🌤️', 'During the day', mi.map(supRow).concat(sessionDay || !wk ? [] : [actRow(wk)], [mealRow()]), fl(mi).concat(sessionDay || !wk ? [] : [wk.done], nr && nr.t ? [nr.done] : [])),
+      sessionDay ? G(wk.ico, wk.when, pr.map(supRow).concat([actRow(wk)], po.map(supRow)), fl(pr).concat([wk.done], fl(po))) : null,
+      G('🌙', 'Evening', ev.map(supRow), fl(ev))
+    ].filter(function (g) { return g && g.rows.length; });
+    var grp = function (g) {
+      var all = g.n && g.d === g.n;
+      return '<section class="dp-grp' + (all ? ' done' : '') + '"><div class="dp-h"><span class="dp-ico">' + g.ico + '</span><b>' + g.name + '</b>' +
+        (g.n ? '<small class="dp-cnt' + (all ? ' ok' : '') + '">' + (all ? '✓ ' : '') + '<span translate="no">' + g.d + '/' + g.n + '</span></small>' : '') + '</div>' + g.rows.join('') + '</section>';
+    };
     var html = '<div class="screen today-screen">' +
       '<div class="topbar">' + U.brandMark() + '<div class="spacer"></div>' + U.navBar() +
       '<button class="btn sm ghost focusable who" data-go="profiles" title="Switch person" aria-label="Switch person">' + U.avatar(s) + '<span class="who-name" translate="no">' + esc(s.name) + '</span></button></div>' +
@@ -192,14 +214,10 @@
       nextUp(s, plan, nr, doneN, n) +
       (rec ? '<div class="t-banner focusable" tabindex="0" data-go="record">● Your ' + esc(T.TYPES[rec.type].name.toLowerCase()) + ' is paused at ' + T.km(rec.d) + ' km – tap to resume</div>' : '') +
       (window.FinestQR && FinestQR.homeCard ? FinestQR.homeCard(s) : '') +
-      '<div class="section-title"><h2>Today’s plan</h2></div>' +
-      '<div class="t-list">' +
-      (supp.length ? '<div class="hm-card hm-supp"><div class="hm-top"><span class="hm-ico">💊</span><div class="hm-body"><b>Supplements</b><small>' + (supp.length - suppLeft.length) + ' of ' + supp.length + ' taken</small></div>' +
-        (suppLeft.length > 1 ? '<button class="btn sm focusable" data-take-all>✓ Took all</button>' : '') + '</div>' +
-        supp.map(function (i) { return '<button class="hm-sup focusable' + (i.done ? ' done' : '') + (i.due && !i.done ? ' due' : '') + '" data-take="' + i.id + '" aria-label="' + (i.done ? 'Mark as not taken' : 'Mark as taken') + '"><i>' + (i.done ? '✓' : '') + '</i><span><b>' + esc(i.title) + '</b><small>' + esc(i.sub ? i.sub + ' · ' : '') + esc(i.when) + '</small></span></button>'; }).join('') + (window.Health && Health.mini && Health.mini(s) ? '<div class="hm-mini">' + Health.mini(s) + '</div>' : '') + '</div>'
-        : '<div class="t-item k-setup"><span class="t-check plain">💊</span><div class="t-body"><div class="t-when">Supplements</div><b>Add your supplements</b><span>pick from Nature’s Finest or add your own – I’ll remind you when to take them</span></div><button class="btn sm primary focusable" data-go="routine">Set up</button></div>') +
-      move.map(row).join('') + weigh.map(row).join('') + '</div>' +
-      nourishCard(s, nr) +
+      '<div class="section-title"><h2>Today’s plan</h2><span>' + doneN + ' of ' + n + ' done</span></div>' +
+      '<div class="dp' + (supp.length ? ' hm-supp' : '') + '">' + groups.map(grp).join('') +
+      (suppLeft.length > 1 ? '<div class="dp-foot"><button class="btn sm focusable" data-take-all>✓ Took all</button><small>' + suppLeft.length + ' supplements left</small></div>' : '') +
+      (window.Health && Health.mini && supp.length && Health.mini(s) ? '<div class="hm-mini">' + Health.mini(s) + '</div>' : '') + '</div>' +
       '<div class="t-week"><div class="tw-head"><b>This week</b><span>' + active + ' active ' + (active === 1 ? 'day' : 'days') + ' · goal ' + s.settings.days + '</span>' +
       (App.share && active ? '<button class="btn sm ghost focusable" data-share-week>↗ Share</button>' : '') + '</div><div class="tw-days">' + days + '</div></div>' +
       '</div>';

@@ -63,7 +63,7 @@ const path = require('path');
   ok((await page.$$('.hm-sup.done')).length === 3, 'take-all marks every supplement');
   // Routine tab and Me (with progress)
   await page.click('.main-nav [data-go="supplements"]'); await page.waitForTimeout(300);
-  ok(/Routine/.test(await page.textContent('.supp-screen h1')) && (await page.$$('.supp-screen .t-item.k-supp.done')).length === 3, 'Routine tab lists the supplements');
+  ok(/Add-ons/.test(await page.textContent('.supp-screen h1')) && (await page.$$('.supp-screen .t-item.k-supp.done')).length === 3, 'Routine tab lists the supplements');
   await page.screenshot({ path: out + '/t7-routine.png' });
   await page.click('.main-nav [data-go="settings"]'); await page.waitForTimeout(300);
   ok(await page.$('.me-progress'), 'Me opens with the progress summary');

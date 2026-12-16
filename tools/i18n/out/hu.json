@@ -4894,5 +4894,8 @@
 "The GI ranks carbohydrate foods from {0} to {1} by how quickly they raise blood glucose (glucose = {2}).": "A GI {0} és {1} között rangsorolja a szénhidráttartalmú ételeket aszerint, milyen gyorsan emelik a vércukorszintet (glükóz = {2}).",
 "💪 Build muscle – picked for your profile": "💪 Izomépítés – a profilod alapján",
 "🔥 Lose fat – picked for your profile": "🔥 Zsírvesztés – a profilod alapján",
-"🚴 Endurance – picked for your profile": "🚴 Állóképesség – a profilod alapján"
+"🚴 Endurance – picked for your profile": "🚴 Állóképesség – a profilod alapján",
+"During the day": "Napközben",
+"now": "most",
+"{0} supplements left": "{0} étrend-kiegészítő van hátra"
 }
